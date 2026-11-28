@@ -7,17 +7,27 @@ export const COPY_EMPTY_CART_INFO = 'No items yet. Add a product to get started.
 export const COPY_EMPTY_CART_ERROR = 'Your cart is empty. Add at least one item before placing your order.';
 export const COPY_CART_EMPTY_ERROR = COPY_EMPTY_CART_ERROR;
 export const COPY_NAME_ERROR = 'Please enter your name.';
+export const COPY_STREET_ADDRESS_ERROR = 'Please enter your street address.';
 export const COPY_PROCESSING_STATUS = 'Processing your order...';
 export const COPY_CONFIRMATION_HEADING = 'Order confirmed';
 
 export interface ValidationErrors {
   cart?: string;
   name?: string;
+  streetAddress?: string;
+}
+
+export function validateStreetAddress(streetAddress: string): string | undefined {
+  if (streetAddress.trim().length === 0) {
+    return COPY_STREET_ADDRESS_ERROR;
+  }
+  return undefined;
 }
 
 export function validate(state: {
   items: Partial<Record<AnyProductId, number>>;
   name: string;
+  streetAddress?: string;
 }): ValidationErrors {
   const errors: ValidationErrors = {};
 
@@ -28,6 +38,13 @@ export function validate(state: {
   const trimmedName = state.name.trim();
   if (trimmedName.length === 0 || trimmedName.length > 80) {
     errors.name = COPY_NAME_ERROR;
+  }
+
+  if (state.streetAddress !== undefined) {
+    const addressError = validateStreetAddress(state.streetAddress);
+    if (addressError) {
+      errors.streetAddress = addressError;
+    }
   }
 
   return errors;

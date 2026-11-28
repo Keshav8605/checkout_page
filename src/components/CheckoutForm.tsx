@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ProductId } from '../domain/products';
-import { ValidationErrors } from '../domain/validation';
+import { ValidationErrors, validateStreetAddress } from '../domain/validation';
 import { formatCents } from '../domain/money';
 import { calculateCouponDiscount } from '../domain/cart';
 import {
@@ -87,8 +87,9 @@ export function CheckoutForm({
       setNameValidationError(null);
     }
 
-    if (!streetAddress.trim()) {
-      setAddressError('Please enter your street address.');
+    const streetValidationError = validateStreetAddress(streetAddress);
+    if (streetValidationError) {
+      setAddressError(streetValidationError);
       if (!hasError) {
         streetInputRef.current?.focus();
       }

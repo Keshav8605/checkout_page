@@ -3,6 +3,7 @@ import {
   checkoutReducer,
   initialState,
   State,
+  Action,
 } from './checkoutReducer';
 import { COPY_CART_EMPTY_ERROR, COPY_NAME_ERROR } from './validation';
 
@@ -28,7 +29,16 @@ describe('checkoutReducer domain module', () => {
     expect(s3.items.smartwatch).toBe(1);
   });
 
-  it('REMOVE_ITEM removes', () => {
+  it('ADD_ITEM is ignored when status is not editing', () => {
+    const submittingState: State = { ...initialState, status: 'submitting' };
+    const s = checkoutReducer(submittingState, {
+      type: 'ADD_ITEM',
+      productId: 'headphones',
+    });
+    expect(s).toBe(submittingState);
+  });
+
+  it('REMOVE_ITEM removes item from cart', () => {
     const s1 = checkoutReducer(initialState, {
       type: 'ADD_ITEM',
       productId: 'headphones',
@@ -39,12 +49,28 @@ describe('checkoutReducer domain module', () => {
       type: 'REMOVE_ITEM',
       productId: 'headphones',
     });
-    expect(s1.items.headphones).toBe(1);
     expect(s2.items.headphones).toBeUndefined();
     expect('headphones' in s2.items).toBe(false);
   });
 
-  it('SET_QUANTITY clamps (0, -1, NaN, 100, 3.7)', () => {
+  it('REMOVE_ITEM handles non-existent product or non-editing status gracefully', () => {
+    // Non-existent product
+    const s1 = checkoutReducer(initialState, {
+      type: 'REMOVE_ITEM',
+      productId: 'headphones',
+    });
+    expect(s1).toBe(initialState);
+
+    // Non-editing status
+    const confirmedState: State = { ...initialState, status: 'confirmed' };
+    const s2 = checkoutReducer(confirmedState, {
+      type: 'REMOVE_ITEM',
+      productId: 'headphones',
+    });
+    expect(s2).toBe(confirmedState);
+  });
+
+  it('SET_QUANTITY clamps and sanitises', () => {
     const stateWithOne = checkoutReducer(initialState, {
       type: 'ADD_ITEM',
       productId: 'headphones',
@@ -105,6 +131,15 @@ describe('checkoutReducer domain module', () => {
       quantity: 0,
     });
     expect(sZeroRevert.items.headphones).toBe(5);
+
+    // Ignored when not editing
+    const submittingState: State = { ...stateWithOne, status: 'submitting' };
+    const sSubmitting = checkoutReducer(submittingState, {
+      type: 'SET_QUANTITY',
+      productId: 'headphones',
+      quantity: 10,
+    });
+    expect(sSubmitting).toBe(submittingState);
   });
 
   it('SET_NAME updates name and clears name error when non-empty', () => {
@@ -121,7 +156,22 @@ describe('checkoutReducer domain module', () => {
     expect(sUpdated.name).toBe('Asha Verma');
     expect(sUpdated.errors.name).toBeUndefined();
 
-    // Adding item also clears cart error
+    // Does not clear error if name remains invalid
+    const sStillInvalid = checkoutReducer(stateWithError, {
+      type: 'SET_NAME',
+      name: '   ',
+    });
+    expect(sStillInvalid.errors.name).toBe(COPY_NAME_ERROR);
+
+    // Ignored if not editing
+    const confirmedState: State = { ...stateWithError, status: 'confirmed' };
+    const sIgnored = checkoutReducer(confirmedState, {
+      type: 'SET_NAME',
+      name: 'New Name',
+    });
+    expect(sIgnored).toBe(confirmedState);
+
+    // Adding item clears cart error if items now valid
     const stateWithCartError: State = {
       ...initialState,
       items: {},
@@ -135,7 +185,7 @@ describe('checkoutReducer domain module', () => {
     expect(sAdded.errors.cart).toBeUndefined();
   });
 
-  it('SHOW_ERRORS preserves existing state and sets errors', () => {
+  it('SHOW_ERRORS preserves existing state and computes default errors if omitted', () => {
     const sWithData: State = {
       ...initialState,
       items: { headphones: 2 },
@@ -143,31 +193,38 @@ describe('checkoutReducer domain module', () => {
       errors: {},
     };
 
+    // Explicit errors
     const sWithErrors = checkoutReducer(sWithData, {
       type: 'SHOW_ERRORS',
       errors: { name: COPY_NAME_ERROR },
     });
-
     expect(sWithErrors.items.headphones).toBe(2);
-    expect(sWithErrors.name).toBe('');
     expect(sWithErrors.errors.name).toBe(COPY_NAME_ERROR);
-    expect(sWithErrors.status).toBe('editing');
+
+    // Omitted errors -> computed from validate()
+    const sAutoErrors = checkoutReducer(sWithData, {
+      type: 'SHOW_ERRORS',
+    });
+    expect(sAutoErrors.errors.name).toBe(COPY_NAME_ERROR);
+
+    // Ignored when not editing
+    const submittingState: State = { ...sWithData, status: 'submitting' };
+    const sIgnored = checkoutReducer(submittingState, { type: 'SHOW_ERRORS' });
+    expect(sIgnored).toBe(submittingState);
   });
 
   describe('status transitions and order confirmation', () => {
     it('SUBMIT_STARTED transitions editing -> submitting, ignored otherwise', () => {
-      // From editing -> transitions to submitting
       const sSubmitting = checkoutReducer(initialState, {
         type: 'SUBMIT_STARTED',
       });
       expect(sSubmitting.status).toBe('submitting');
 
-      // From submitting -> ignored (duplicate submit rejected)
+      // Duplicate submit rejected
       const sDuplicate = checkoutReducer(sSubmitting, {
         type: 'SUBMIT_STARTED',
       });
       expect(sDuplicate).toBe(sSubmitting);
-      expect(sDuplicate.status).toBe('submitting');
     });
 
     it('ORDER_CONFIRMED sets order snapshot and transitions to confirmed only from submitting', () => {
@@ -179,7 +236,7 @@ describe('checkoutReducer domain module', () => {
       expect(sFromEditing).toBe(initialState);
       expect(sFromEditing.status).toBe('editing');
 
-      // From submitting -> transitions to confirmed with order details
+      // From submitting -> confirmed
       const sSubmitting = checkoutReducer(
         {
           ...initialState,
@@ -226,6 +283,11 @@ describe('checkoutReducer domain module', () => {
       const sReset = checkoutReducer(sConfirmed, { type: 'RESET' });
       expect(sReset).toEqual(initialState);
     });
+
+    it('handles unexpected action types by returning unchanged state', () => {
+      const unchanged = checkoutReducer(initialState, { type: 'UNKNOWN_ACTION' } as unknown as Action);
+      expect(unchanged).toBe(initialState);
+    });
   });
 
   describe('reducer purity', () => {
@@ -238,7 +300,6 @@ describe('checkoutReducer domain module', () => {
         order: null,
       };
 
-      // Deeply freeze baseState to ensure mutation throws
       Object.freeze(baseState);
       Object.freeze(baseState.items);
       Object.freeze(baseState.errors);

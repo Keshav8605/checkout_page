@@ -73,14 +73,53 @@ export function orderTotalCents(items: Partial<Record<AnyProductId, number>>): n
 
 /**
  * Calculates coupon discount in integer cents:
- * DUO10 = min(round-half-up(subtotal * 10%), 50000 cents)
+ * DUO10 = min(round-half-up(subtotal * 10%), 50000 cents, subtotal)
+ * Supports whitespace and case-insensitive matching per spec.
  */
-export function calculateCouponDiscount(subtotalCents: number, couponCode: string | null): number {
-  if (!couponCode || couponCode.trim().toUpperCase() !== 'DUO10') {
+export function calculateCouponDiscount(subtotalCents: number, couponCode: string | null | undefined): number {
+  if (!couponCode || subtotalCents <= 0) {
+    return 0;
+  }
+  const normalized = couponCode.trim().toUpperCase();
+  if (normalized !== 'DUO10') {
     return 0;
   }
   const rawDiscount = Math.round(subtotalCents * 0.10);
-  return Math.min(rawDiscount, 50000);
+  return Math.min(rawDiscount, 50000, subtotalCents);
+}
+
+/**
+ * Calculates shipping in integer cents.
+ * Free shipping (0 cents) on all orders per spec.
+ */
+export function calculateShippingCents(_subtotalCents?: number): number {
+  if (_subtotalCents !== undefined && _subtotalCents < 0) {
+    return 0;
+  }
+  return 0;
+}
+
+/**
+ * Calculates tax in integer cents on post-discount subtotal.
+ * Default tax rate is 0% (tax-inclusive pricing).
+ */
+export function calculateTaxCents(subtotalCents: number, discountCents: number, taxRate = 0): number {
+  if (taxRate <= 0) return 0;
+  const taxableBase = Math.max(0, subtotalCents - discountCents);
+  return Math.round(taxableBase * taxRate);
+}
+
+/**
+ * Calculates grand total in integer cents:
+ * Grand Total = max(0, subtotal - discount + shipping + tax).
+ */
+export function calculateGrandTotalCents(
+  subtotalCents: number,
+  discountCents: number,
+  shippingCents = 0,
+  taxCents = 0,
+): number {
+  return Math.max(0, subtotalCents - discountCents + shippingCents + taxCents);
 }
 
 /**
