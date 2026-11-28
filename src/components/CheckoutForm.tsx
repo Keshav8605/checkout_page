@@ -189,6 +189,7 @@ export function CheckoutForm({
           <button
             type="button"
             className="btn-coupon-apply"
+            disabled={!couponInput.trim()}
             onClick={() => handleApplyCoupon()}
           >
             Apply

@@ -899,8 +899,13 @@ button, input {
   transition: background-color 0.15s;
 }
 
-.btn-coupon-apply:hover {
+.btn-coupon-apply:hover:not(:disabled) {
   background-color: var(--color-primary-hover);
+}
+
+.btn-coupon-apply:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .coupon-applied-status-row {
