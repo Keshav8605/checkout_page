@@ -34,11 +34,31 @@ export function CheckoutForm({
 }: CheckoutFormProps) {
   const nameInputRef = useRef<HTMLInputElement>(null);
   const cartErrorRef = useRef<HTMLDivElement>(null);
-  const [couponInput, setCouponInput] = useState('duo10');
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>('DUO10');
+
+  // Address state: editing by default; saved view once "Save address" clicked
+  const [isAddressSaved, setIsAddressSaved] = useState(false);
+  const [streetAddress, setStreetAddress] = useState('742 Evergreen Terrace, Springfield');
+
+  // Coupon state: unapplied at start by user request
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [showAvailableCoupons, setShowAvailableCoupons] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState<'card' | 'upi' | 'wallet'>('card');
+
+  // 10% discount up to ₹500 when DUO10 is applied
+  const discountCents = appliedCoupon === 'DUO10'
+    ? Math.min(Math.round(totalCents * 0.10), 500)
+    : 0;
+  const finalTotalCents = Math.max(0, totalCents - discountCents);
+
+  const formattedSubtotal = totalCents === 0
+    ? '₹0'
+    : `₹${totalCents.toLocaleString('en-IN')}`;
+
+  const formattedTotal = finalTotalCents === 0
+    ? '₹0'
+    : `₹${finalTotalCents.toLocaleString('en-IN')}`;
 
   const handleApplyCoupon = (codeToApply?: string) => {
     const rawCode = (codeToApply !== undefined ? codeToApply : couponInput).trim();
@@ -58,9 +78,13 @@ export function CheckoutForm({
     setCouponInput('');
   };
 
-  const formattedTotal = totalCents === 0
-    ? '₹0'
-    : `₹${totalCents.toLocaleString('en-IN')}`;
+  const handleSaveAddress = () => {
+    setIsAddressSaved(true);
+  };
+
+  const handleEditAddress = () => {
+    setIsAddressSaved(false);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,7 +93,13 @@ export function CheckoutForm({
     const validationErrors = onPlaceOrder();
 
     if (validationErrors.name) {
-      nameInputRef.current?.focus();
+      // If address was in saved mode, open edit mode so user sees and can correct name
+      if (isAddressSaved) {
+        setIsAddressSaved(false);
+      }
+      requestAnimationFrame(() => {
+        nameInputRef.current?.focus();
+      });
     } else if (validationErrors.cart) {
       requestAnimationFrame(() => {
         cartErrorRef.current?.focus();
@@ -94,7 +124,7 @@ export function CheckoutForm({
             <BoxIcon />
             <span>Subtotal</span>
           </div>
-          <span className="breakdown-value">{formattedTotal}</span>
+          <span className="breakdown-value">{formattedSubtotal}</span>
         </div>
 
         <div className="breakdown-row">
@@ -113,13 +143,13 @@ export function CheckoutForm({
           <span className="breakdown-value">₹0</span>
         </div>
 
-        {appliedCoupon ? (
+        {appliedCoupon && discountCents > 0 ? (
           <div className="breakdown-row text-discount">
             <div className="breakdown-label">
               <TagIcon />
-              <span>Coupon ({appliedCoupon})</span>
+              <span>Coupon ({appliedCoupon} &middot; 10% off)</span>
             </div>
-            <span className="breakdown-value">- ₹0</span>
+            <span className="breakdown-value">- ₹{discountCents.toLocaleString('en-IN')}</span>
           </div>
         ) : (
           <div className="breakdown-row">
@@ -175,7 +205,7 @@ export function CheckoutForm({
         {appliedCoupon && !couponError && (
           <div className="coupon-applied-status-row">
             <span className="coupon-applied-status">
-              Applied {appliedCoupon} &#10003;
+              Applied {appliedCoupon} (10% off up to ₹500) &#10003;
             </span>
             <button
               type="button"
@@ -226,7 +256,9 @@ export function CheckoutForm({
                   </button>
                 )}
               </div>
-              <p className="coupon-card-desc">Special promotional offer for instant checkout discount.</p>
+              <p className="coupon-card-desc">
+                Get 10% off up to ₹500 on your order.
+              </p>
             </div>
           </div>
         )}
@@ -240,54 +272,87 @@ export function CheckoutForm({
               <HomeIcon />
               <span>Shipping address</span>
             </div>
-            <button type="button" className="btn-edit-link">
-              Edit
-            </button>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="full-name" className="form-label">
-              Full name
-            </label>
-            <input
-              id="full-name"
-              ref={nameInputRef}
-              type="text"
-              value={name}
-              onChange={(e) => onNameChange(e.target.value)}
-              maxLength={80}
-              disabled={disabled || isSubmitting}
-              aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? 'name-error' : undefined}
-              className={`form-input ${errors.name ? 'input-error' : ''}`}
-              autoComplete="name"
-              placeholder="e.g. Asha Verma"
-            />
-            {errors.name && (
-              <div id="name-error" role="alert" className="error-alert">
-                {errors.name}
-              </div>
+            {isAddressSaved && (
+              <button
+                type="button"
+                className="btn-edit-link"
+                onClick={handleEditAddress}
+              >
+                Edit
+              </button>
             )}
           </div>
 
-          <div className="form-group">
-            <input
-              type="text"
-              aria-label="Street, city, ZIP"
-              placeholder="Street, city, ZIP"
-              defaultValue="742 Evergreen Terrace, Springfield"
-              disabled={disabled || isSubmitting}
-              className="form-input dummy-address-input"
-            />
-          </div>
+          {!isAddressSaved ? (
+            /* Editing State: inputs & Save address button visible */
+            <div className="address-fields-edit-group">
+              <div className="form-group">
+                <label htmlFor="full-name" className="form-label">
+                  Full name
+                </label>
+                <input
+                  id="full-name"
+                  ref={nameInputRef}
+                  type="text"
+                  value={name}
+                  onChange={(e) => onNameChange(e.target.value)}
+                  maxLength={80}
+                  disabled={disabled || isSubmitting}
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? 'name-error' : undefined}
+                  className={`form-input ${errors.name ? 'input-error' : ''}`}
+                  autoComplete="name"
+                  placeholder="e.g. Asha Verma"
+                />
+                {errors.name && (
+                  <div id="name-error" role="alert" className="error-alert">
+                    {errors.name}
+                  </div>
+                )}
+              </div>
 
-          <button
-            type="button"
-            className="btn-save-address"
-            disabled={disabled || isSubmitting}
-          >
-            Save address
-          </button>
+              <div className="form-group">
+                <label htmlFor="street-address" className="form-label">
+                  Street address
+                </label>
+                <input
+                  id="street-address"
+                  type="text"
+                  aria-label="Street, city, ZIP"
+                  placeholder="Street, city, ZIP"
+                  value={streetAddress}
+                  onChange={(e) => setStreetAddress(e.target.value)}
+                  disabled={disabled || isSubmitting}
+                  className="form-input"
+                />
+              </div>
+
+              <button
+                type="button"
+                className="btn-save-address"
+                disabled={disabled || isSubmitting}
+                onClick={handleSaveAddress}
+              >
+                Save address
+              </button>
+            </div>
+          ) : (
+            /* Saved State: Save address button removed, shows shipping to & address */
+            <div className="saved-address-card">
+              <div className="saved-address-content">
+                <div className="saved-recipient-line">
+                  <span className="saved-label">Shipping to:</span>
+                  <span className="saved-recipient-name">
+                    {name.trim() || 'Valued Customer'}
+                  </span>
+                </div>
+                <p className="saved-street-line">{streetAddress}</p>
+                <div className="saved-status-badge">
+                  Address saved &#10003;
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Payment selector */}
