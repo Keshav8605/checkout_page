@@ -52,6 +52,12 @@ export function CheckoutForm({
     }
   };
 
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponError(null);
+    setCouponInput('');
+  };
+
   const formattedTotal = totalCents === 0
     ? '₹0'
     : `₹${totalCents.toLocaleString('en-IN')}`;
@@ -167,8 +173,18 @@ export function CheckoutForm({
         )}
 
         {appliedCoupon && !couponError && (
-          <div className="coupon-applied-status">
-            Applied {appliedCoupon} &#10003;
+          <div className="coupon-applied-status-row">
+            <span className="coupon-applied-status">
+              Applied {appliedCoupon} &#10003;
+            </span>
+            <button
+              type="button"
+              className="btn-remove-coupon"
+              onClick={handleRemoveCoupon}
+              aria-label={`Remove coupon ${appliedCoupon}`}
+            >
+              Remove
+            </button>
           </div>
         )}
 
@@ -190,7 +206,16 @@ export function CheckoutForm({
               <div className="coupon-card-header">
                 <span className="coupon-code-pill">DUO10</span>
                 {appliedCoupon === 'DUO10' ? (
-                  <span className="badge-coupon-applied">Already applied &#10003;</span>
+                  <div className="coupon-applied-actions-group">
+                    <span className="badge-coupon-applied">Applied &#10003;</span>
+                    <button
+                      type="button"
+                      className="btn-remove-coupon-card"
+                      onClick={handleRemoveCoupon}
+                    >
+                      Remove
+                    </button>
+                  </div>
                 ) : (
                   <button
                     type="button"
