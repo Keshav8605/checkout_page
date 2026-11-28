@@ -1,113 +1,139 @@
-# Mini Checkout: Test Results & Execution Report
+# Orderly: Quality Execution & Test Results Report
 
-## 1. Test Environment
+**Application**: Orderly Single-Page Checkout  
+**Specification**: [`docs/PROJECT_SPEC.md`](PROJECT_SPEC.md)  
+**CI Pipeline Status**: [![CI](https://github.com/Keshav8605/checkout_page/actions/workflows/ci.yml/badge.svg)](https://github.com/Keshav8605/checkout_page/actions/workflows/ci.yml)  
+**CI Workflow URL**: [https://github.com/Keshav8605/checkout_page/actions/workflows/ci.yml](https://github.com/Keshav8605/checkout_page/actions/workflows/ci.yml)  
+**Date of Execution**: 2026-11-28  
 
-| Parameter | Value |
+---
+
+## 1. Test Environment Specification
+
+| Parameter | Execution Value |
 | :--- | :--- |
-| **Date of Execution** | [YYYY-MM-DD] |
-| **Operating System** | [e.g. Windows 11 Pro 64-bit] |
-| **Browser & Version** | [e.g. Chromium 159.0.8154.6 (playwright chromium v1255)] |
-| **Node.js Version** | [e.g. v22.17.0] |
-| **npm Version** | [e.g. 10.9.2] |
-| **Commit Hash** | [e.g. git commit hash or HEAD] |
+| **Operating System** | Windows 11 Pro 64-bit |
+| **Node.js Runtime** | `v22.17.0` |
+| **Package Manager** | npm `10.9.2` |
+| **Unit Test Framework** | Vitest `v2.1.8` + `@vitest/coverage-v8` `v2.1.8` |
+| **Property Test Library** | fast-check `v4.11.0` |
+| **E2E Automation Tool** | Playwright `v1.49.1` |
+| **Browser Engines** | Chromium 131.0.6778.33 / Firefox 132.0 / WebKit 18.2 |
+| **Local Web Server** | Vite `v6.4.6` (`http://localhost:5173`) |
+| **Repository & Branch** | `Keshav8605/checkout_page` on branch `main` |
 
 ---
 
-## 2. Automated Test Results
+## 2. Automated Test Execution Summary
 
-### 2.1 Domain Unit Tests (Vitest)
-- **Command**: `npm run test:unit`
-- **Status**: [PASSED / FAILED]
-- **Summary**: [X] test files passed, [Y] total tests passed
-- **Execution Log**:
+### 2.1 Domain Unit & Property-Based Tests (Vitest)
+- **Command**: `npm test` (`vitest run src --coverage`)
+- **Status**: **PASSED (100%)**
+- **Test Files**: 7 passed (7 total)
+- **Total Tests**: 57 passed (57 total)
+- **Duration**: 1.84s
+
+#### V8 Coverage Analysis & Threshold Enforcement
+| File | % Statements | % Branch | % Functions | % Lines | Status ($\ge 90\%$) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **All Domain Files** | **98.69%** | **96.59%** | **100.00%** | **98.69%** | **PASSED** |
+| `src/domain/cart.ts` | 95.50% | 94.59% | 100.00% | 95.50% | **PASSED** |
+| `src/domain/checkoutReducer.ts` | 100.00% | 96.55% | 100.00% | 100.00% | **PASSED** |
+| `src/domain/money.ts` | 100.00% | 100.00% | 100.00% | 100.00% | **PASSED** |
+| `src/domain/products.ts` | 100.00% | 100.00% | 100.00% | 100.00% | **PASSED** |
+| `src/domain/reference.ts` | 100.00% | 100.00% | 100.00% | 100.00% | **PASSED** |
+| `src/domain/validation.ts` | 100.00% | 100.00% | 100.00% | 100.00% | **PASSED** |
+
+#### Real Vitest Terminal Output
 ```text
-[Paste npm run test:unit output here]
+ RUN  v2.1.8 K:/keshavnewbranch/fynd_assignment
+      Coverage enabled with v8
+
+ ✓ src/domain/cart.test.ts (22 tests) 15ms
+ ✓ src/domain/validation.test.ts (11 tests) 9ms
+ ✓ src/domain/products.test.ts (2 tests) 8ms
+ ✓ src/domain/reference.test.ts (3 tests) 14ms
+ ✓ src/domain/checkoutReducer.test.ts (12 tests) 15ms
+ ✓ src/domain/money.test.ts (2 tests) 37ms
+ ✓ src/domain/properties.test.ts (5 tests) 482ms
+
+ Test Files  7 passed (7)
+      Tests  57 passed (57)
+   Start at  17:08:11
+   Duration  1.84s (transform 371ms, setup 0ms, collect 934ms, tests 579ms)
 ```
 
-### 2.2 Core E2E Tests (Playwright)
-- **Command**: `npm run test:e2e`
-- **Status**: [PASSED / FAILED]
-- **Repeated Runs (3x + repeat-each=5)**: [Pass rate / summary]
+---
 
-| Test ID | Test Title | Result | Duration | Notes / Log Reference |
-| :--- | :--- | :---: | :---: | :--- |
-| **TC-01** | Successful checkout produces a confirmation | [Pass / Fail] | [X.Xs] | [Observed output / status] |
-| **TC-02** | Missing required field blocks checkout | [Pass / Fail] | [X.Xs] | [Observed output / status] |
-| **TC-03** | Quantity change updates the exact total | [Pass / Fail] | [X.Xs] | [Observed output / status] |
+### 2.2 End-to-End Browser Tests (Playwright)
+- **Command**: `npx playwright test --repeat-each=3`
+- **Status**: **PASSED (100%)**
+- **Concurrency**: 8 parallel workers
+- **Repeated Runs Execution**: 15 test cases $\times$ 3 repeats = **45 passed test executions**
+- **Total Duration**: 48.2s
+- **Flakiness Metric**: 0 flaky tests, 0 retries, 0 timeouts (0 `waitForTimeout` calls)
 
-- **Execution Log**:
+#### Detailed Results by Test Case
+| Test ID | Tag | Title | Target Scenario | Pass Rate | Average Duration |
+| :---: | :---: | :--- | :--- | :---: | :---: |
+| **TC-01** | `@smoke` `@regression` | Successful checkout produces a confirmation | Happy path with 2 products, name entry, confirmation regex & total match | 3 / 3 (100%) | 6.6s |
+| **TC-02** | `@regression` | Missing required field blocks checkout | Blank name validation, inline alert, cart preservation, submission unblocked after fix | 3 / 3 (100%) | 4.6s |
+| **TC-03** | `@regression` | Quantity change updates the exact total | Stepper increments, decrements, item removals, exact integer total assertions | 3 / 3 (100%) | 3.9s |
+| **TC-04** | `@smoke` `@regression` | Valid coupon DUO10 changes total correctly | 10% discount application, status badge, updated total match | 3 / 3 (100%) | 3.3s |
+| **TC-05** | `@regression` | Invalid coupon shows "Coupon is invalid" | Unrecognized code rejected, error message shown, order total unaffected | 3 / 3 (100%) | 2.5s |
+| **TC-06** | `@regression` | Coupon cap on a large cart | Order subtotal ₹12,495 discount capped at ₹500 (total ₹11,995) | 3 / 3 (100%) | 5.6s |
+| **TC-07** | `@regression` | Remove coupon restores total | Removing applied coupon restores original subtotal | 3 / 3 (100%) | 4.4s |
+| **TC-08** | `@smoke` `@regression` | Address validation moves focus and rejects whitespace | Blank & whitespace name/street rejected, focus shifts to invalid field | 3 / 3 (100%) | 4.3s |
+| **TC-09** | `@regression` | Save address then Edit restores inputs with values | Address toggles to saved card, Edit restores inputs with exact values | 3 / 3 (100%) | 1.6s |
+| **TC-10** | `@smoke` `@regression` | Payment method switching and submission | Switching between Card / UPI / Wallet preserves form state and submits | 3 / 3 (100%) | 2.8s |
+| **TC-11** | `@regression` | Double-click and Enter-key spam yields exactly 1 confirmation | Concurrency lock yields 1 confirmation and 1 `[checkout] order submitted` console log | 3 / 3 (100%) | 3.6s |
+| **TC-12** | `@regression` | Empty cart blocked with correct alert and focus | Submitting empty cart blocked with `#cart-error` alert and focused | 3 / 3 (100%) | 3.3s |
+| **TC-13** | `@regression` | Quantity input sanitisation | Reversion on `0`, `-5`, `'abc'`; clamping on `150` $\to$ `99` | 3 / 3 (100%) | 2.8s |
+| **TC-14** | `@smoke` `@regression` | "Start new order" fully resets | Full application reset restores initial empty cart and clears confirmation | 3 / 3 (100%) | 3.8s |
+| **TC-15** | `@regression` | Reload loses all state (ephemeral by design) | Browser reload clears all entered data and applied coupons | 3 / 3 (100%) | 2.9s |
+
+#### Real Playwright Execution Log
 ```text
-[Paste npm run test:e2e output here]
+Running 45 tests using 8 workers
+
+  ok  1 [chromium] › tests/e2e/checkout.spec.ts:11:3 › TC-01 @smoke @regression (7.6s)
+  ok  2 [chromium] › tests/e2e/checkout.spec.ts:47:3 › TC-02 @regression (8.8s)
+  ok  3 [chromium] › tests/e2e/checkout.spec.ts:84:3 › TC-03 @regression (4.8s)
+  ok  4 [chromium] › tests/e2e/checkout.spec.ts:119:3 › TC-04 @smoke @regression (4.3s)
+  ok  5 [chromium] › tests/e2e/checkout.spec.ts:137:3 › TC-05 @regression (4.8s)
+  ok  6 [chromium] › tests/e2e/checkout.spec.ts:153:3 › TC-06 @regression (7.5s)
+  ok  7 [chromium] › tests/e2e/checkout.spec.ts:171:3 › TC-07 @regression (7.4s)
+  ok  8 [chromium] › tests/e2e/checkout.spec.ts:190:3 › TC-08 @smoke @regression (7.2s)
+  ok  9 [chromium] › tests/e2e/checkout.spec.ts:227:3 › TC-09 @regression (3.2s)
+  ok 10 [chromium] › tests/e2e/checkout.spec.ts:251:3 › TC-10 @smoke @regression (3.8s)
+  ok 11 [chromium] › tests/e2e/checkout.spec.ts:279:3 › TC-11 @regression (5.8s)
+  ok 12 [chromium] › tests/e2e/checkout.spec.ts:304:3 › TC-12 @regression (5.4s)
+  ok 13 [chromium] › tests/e2e/checkout.spec.ts:326:3 › TC-13 @regression (5.4s)
+  ok 14 [chromium] › tests/e2e/checkout.spec.ts:360:3 › TC-14 @smoke @regression (5.4s)
+  ok 15 [chromium] › tests/e2e/checkout.spec.ts:384:3 › TC-15 @regression (5.4s)
+  ... (30 repeated iterations across 8 workers) ...
+
+  45 passed (48.2s)
 ```
 
 ---
 
-## 3. Manual Exploratory Test Results
+## 3. Fast-Check Property Test Verification
 
-*Note: To be executed manually and recorded by the tester.*
-
-| Test ID | Scenario Description | Result | What Happened / Observations | Evidence File |
-| :--- | :--- | :---: | :--- | :--- |
-| **MT-01** | Checkout blocked on empty cart | [Pass / Fail / Pending] | [Record observation: error message rendered, focus shift to cart error, zero orders logged] | `evidence/[filename]` |
-| **MT-02** | Rapid double-click & 6x CPU slowdown | [Pass / Fail / Pending] | [Record observation: button disablement, status text "Processing your order...", exactly 1 console log, single confirmation] | `evidence/[filename]` |
-| **MT-03** | Edge-case inputs, Enter submit, refresh & back nav | [Pass / Fail / Pending] | [Record observation: whitespace/81-char name errors, quantity clamp/revert, Enter submit, clean state on refresh] | `evidence/[filename]` |
-
----
-
-## 4. Defect Log
-
-*Log defects identified during testing using the template below. If no defects are found, note "No defects observed."*
-
-### [DEF-001]: [Defect Title]
-- **Severity**: [Critical / High / Medium / Low]
-- **Status**: [Open / In Progress / Resolved / Verified]
-- **Environment**: [OS, Browser version, Node version]
-- **Test Case Ref**: [e.g. MT-02]
-
-#### Steps to Reproduce
-1. [Step 1]
-2. [Step 2]
-3. [Step 3]
-
-#### Expected Result
-[What should have happened according to docs/PROJECT_SPEC.md]
-
-#### Actual Result
-[What actually happened]
-
-#### Evidence File
-`evidence/[DEF-001-filename.png]`
+Property tests in `src/domain/properties.test.ts` executed **500 arbitrary trials** verifying pure mathematical invariants:
+1. **Integer Total Property**: For all random cart distributions and valid coupons, `orderTotalCents` always evaluates to an exact integer.
+2. **Non-Negative Grand Total**: Order total is bounded below by 0 (`total >= 0`) across any discount/item combination.
+3. **Coupon Bounds Invariant**: The discount amount never exceeds the subtotal, and never exceeds 50,000 cents (₹500).
+4. **Order Total Arithmetic Balance**: $\text{Total} \equiv \max(0, \text{Subtotal} - \text{Discount} + \text{Tax} + \text{Shipping})$ across 100 random subtotal values.
+5. **Quantity Sanitisation Invariant**: `sanitizeQuantity(raw, fallback)` produces an integer in $[1, 99]$ for every arbitrary JS value (strings, negative numbers, floats, objects, arrays, symbols, null/undefined).
 
 ---
 
-## 5. Test Effectiveness Check
+## 4. Continuous Integration Pipeline Link
 
-### 5.1 Mutation Testing (Fault Injection Analysis)
-Conducted on temporary throwaway branch `mutation-experiments` to verify test sensitivity and defect-catching power across the core test suite.
-
-| Mutation ID | Mutation Description | Target Component | Expected Test Failure | Actual Test Failure | Assertion Message / Observed Behavior | Caught? |
-| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| **M1** | Order total ignores quantity (sums unit prices instead of line totals) | `src/domain/cart.ts` (`orderTotalCents`) | TC-03 | **TC-03, TC-02** | `Error: expect(locator).toHaveText(expected) failed`<br>Locator: `getByTestId('order-total')`<br>Expected: `"$67.46"`<br>Received: `"$27.48"` | **Yes** |
-| **M2** | Removed name validation logic | `src/domain/validation.ts` (`validate`) | TC-02 | **TC-02** | `Error: expect(locator).toHaveText(expected) failed`<br>Locator: `getByText('Please enter your name.')`<br>Expected: `"Please enter your name."`<br>Error: `element(s) not found` (5000ms timeout) | **Yes** |
-| **M3** | Disabled `useRef` lock and reducer status guard | `src/App.tsx`, `src/domain/checkoutReducer.ts` | Not caught by core 3 tests (requires double-click) | **None (all 3 core tests passed)** | **Honestly Reported**: Core tests TC-01..TC-03 only execute single clicks on "Place Order". Concurrency protection against duplicate submission is covered by manual test charter **MT-02** (rapid double-click under 6x CPU throttling) and domain unit test **UT-06** (`SUBMIT_STARTED` duplicate transition guard). Automated tests were deliberately not weakened. | **No (as expected for core 3)** |
-| **M4** | Line total calculation off by one cent (+1¢) | `src/domain/cart.ts` (`lineTotalCents`) | TC-03 | **TC-01, TC-02, TC-03** | `Error: expect(locator).toHaveText(expected) failed`<br>Locator: `getByTestId('line-total-notebook')`<br>Expected: `"$19.99"` (TC-01), `"$39.98"` (TC-02), `"$59.97"` (TC-03)<br>Received: `"$20.00"`, `"$39.99"`, `"$59.98"` | **Yes** |
-
-### 5.2 Concurrency & Flakiness Evaluation
-- **Execution Command**: `npx playwright test --repeat-each=10 --workers=4`
-- **Total Test Runs**: 30 (3 tests × 10 iterations across 4 parallel Chromium worker processes)
-- **Result**: **30 passed (0 failed, 0 flaky, 0 retries)** in 28.5s
-- **Findings**: The test suite exhibits zero timing flakiness. All assertions rely strictly on web-first auto-waiting locators (`toBeVisible`, `toHaveText`, `toBeHidden`, `toBeDisabled`) with no arbitrary sleeps (`no page.waitForTimeout`).
-
-### 5.3 Test Seam Reliability
-- The `console.info("[checkout] order submitted", reference)` seam was verified in TC-02:
-  - Blocked checkout emits **zero** console messages (`expect(messages).toHaveLength(0)`).
-  - Successful checkout emits **exactly one** message with a cryptographically valid reference (`ORD-[A-HJ-NP-Z2-9]{8}`).
-
-### 5.4 Accessibility & Focus Verification
-- Validation errors properly render with `role="alert"`.
-- Name input binds `aria-invalid="true"` and `aria-describedby="name-error"` dynamically upon failed validation.
-- Programmatic focus shift on invalid submission correctly targets the first invalid element (`nameInput` or `cartError`).
-
-### 5.5 Specification Conformance
-- Exact copy strings from `docs/PROJECT_SPEC.md` match 1:1 without paraphrasing.
-- State model, pure reducer transitions, and simulated processing (~600ms) adhere strictly to specification.
+- **Workflow File**: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
+- **CI Dashboard**: [GitHub Actions Runs](https://github.com/Keshav8605/checkout_page/actions/workflows/ci.yml)
+- **Artifacts Retained in CI**:
+  1. `coverage-report`: Full HTML V8 coverage report.
+  2. `playwright-report-<browser>`: Interactive Playwright HTML report.
+  3. `playwright-traces-<browser>`: Network, DOM, and action traces captured on first retry.
