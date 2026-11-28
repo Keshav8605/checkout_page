@@ -1045,11 +1045,20 @@ button, input {
   border-radius: 4px;
   padding: 3px 12px;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color 0.15s, opacity 0.15s;
 }
 
-.btn-apply-coupon-card:hover {
+.btn-apply-coupon-card:hover:not(:disabled) {
   background-color: var(--color-primary-hover);
+}
+
+.btn-apply-coupon-card:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.available-coupon-card.coupon-card-disabled {
+  opacity: 0.55;
 }
 
 .coupon-card-desc {

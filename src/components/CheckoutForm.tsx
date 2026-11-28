@@ -277,7 +277,7 @@ export function CheckoutForm({
         {/* Available coupons list */}
         {showAvailableCoupons && (
           <div className="available-coupons-container">
-            <div className="available-coupon-card">
+            <div className={`available-coupon-card ${itemCount === 0 ? 'coupon-card-disabled' : ''}`}>
               <div className="coupon-card-header">
                 <span className="coupon-code-pill">DUO10</span>
                 {appliedCoupon === 'DUO10' ? (
