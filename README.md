@@ -12,7 +12,13 @@
 
 ---
 
-![Orderly Checkout Happy Path](evidence/happy-path.png)
+![Orderly Storefront & Checkout Interface](evidence/orderly-ui.jpg)
+
+*Desktop storefront and checkout view: product catalog, live order summary, faded empty-cart coupon controls, and shipping address form.*
+
+![Orderly Order Confirmation](evidence/happy-path.png)
+
+*Order confirmed view: customer name, formatted INR total, Crockford-subset reference code (`ORD-XXXXXXXX`), estimated delivery date, and "Start new order" reset action.*
 
 ---
 
