@@ -33,11 +33,14 @@ export function CheckoutForm({
   onPlaceOrder,
 }: CheckoutFormProps) {
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const streetInputRef = useRef<HTMLInputElement>(null);
   const cartErrorRef = useRef<HTMLDivElement>(null);
 
   // Address state: editing by default; saved view once "Save address" clicked
   const [isAddressSaved, setIsAddressSaved] = useState(false);
-  const [streetAddress, setStreetAddress] = useState('742 Evergreen Terrace, Springfield');
+  const [streetAddress, setStreetAddress] = useState('');
+  const [nameValidationError, setNameValidationError] = useState<string | null>(null);
+  const [addressError, setAddressError] = useState<string | null>(null);
 
   // Coupon state: unapplied at start by user request
   const [couponInput, setCouponInput] = useState('');
@@ -79,6 +82,28 @@ export function CheckoutForm({
   };
 
   const handleSaveAddress = () => {
+    let hasError = false;
+
+    if (!name.trim()) {
+      setNameValidationError('Please enter your name.');
+      nameInputRef.current?.focus();
+      hasError = true;
+    } else {
+      setNameValidationError(null);
+    }
+
+    if (!streetAddress.trim()) {
+      setAddressError('Please enter your street address.');
+      if (!hasError) {
+        streetInputRef.current?.focus();
+      }
+      hasError = true;
+    } else {
+      setAddressError(null);
+    }
+
+    if (hasError) return;
+
     setIsAddressSaved(true);
   };
 
@@ -287,18 +312,21 @@ export function CheckoutForm({
                   ref={nameInputRef}
                   type="text"
                   value={name}
-                  onChange={(e) => onNameChange(e.target.value)}
+                  onChange={(e) => {
+                    onNameChange(e.target.value);
+                    if (nameValidationError) setNameValidationError(null);
+                  }}
                   maxLength={80}
                   disabled={disabled || isSubmitting}
-                  aria-invalid={Boolean(errors.name)}
-                  aria-describedby={errors.name ? 'name-error' : undefined}
-                  className={`form-input ${errors.name ? 'input-error' : ''}`}
+                  aria-invalid={Boolean(errors.name || nameValidationError)}
+                  aria-describedby={(errors.name || nameValidationError) ? 'name-error' : undefined}
+                  className={`form-input ${(errors.name || nameValidationError) ? 'input-error' : ''}`}
                   autoComplete="name"
                   placeholder="e.g. Asha Verma"
                 />
-                {errors.name && (
+                {(errors.name || nameValidationError) && (
                   <div id="name-error" role="alert" className="error-alert">
-                    {errors.name}
+                    {errors.name || nameValidationError}
                   </div>
                 )}
               </div>
@@ -309,14 +337,25 @@ export function CheckoutForm({
                 </label>
                 <input
                   id="street-address"
+                  ref={streetInputRef}
                   type="text"
                   aria-label="Street, city, ZIP"
                   placeholder="Street, city, ZIP"
                   value={streetAddress}
-                  onChange={(e) => setStreetAddress(e.target.value)}
+                  onChange={(e) => {
+                    setStreetAddress(e.target.value);
+                    if (addressError) setAddressError(null);
+                  }}
                   disabled={disabled || isSubmitting}
-                  className="form-input"
+                  aria-invalid={Boolean(addressError)}
+                  aria-describedby={addressError ? 'address-error' : undefined}
+                  className={`form-input ${addressError ? 'input-error' : ''}`}
                 />
+                {addressError && (
+                  <div id="address-error" role="alert" className="error-alert">
+                    {addressError}
+                  </div>
+                )}
               </div>
 
               <button
@@ -335,7 +374,7 @@ export function CheckoutForm({
                 <div className="saved-recipient-line">
                   <span className="saved-label">Shipping to:</span>
                   <span className="saved-recipient-name">
-                    {name.trim() || 'Valued Customer'}
+                    {name.trim()}
                   </span>
                 </div>
                 <p className="saved-street-line">{streetAddress}</p>
