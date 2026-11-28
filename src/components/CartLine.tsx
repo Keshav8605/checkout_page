@@ -1,5 +1,5 @@
 import { AnyProductId, Product } from '../domain/products';
-import { formatProductPrice } from '../domain/money';
+import { formatProductPrice, formatCents } from '../domain/money';
 import { lineTotalCents } from '../domain/cart';
 import { NotebookIcon, MugIcon, TrashIcon, BookmarkIcon } from './Icons';
 
@@ -139,9 +139,7 @@ export function CartLine({
             data-testid={`line-total-${product.id}`}
             className="cart-line-total"
           >
-            {product.currency === 'INR'
-              ? `₹${lineTotal.toLocaleString('en-IN')}`
-              : formatProductPrice(product, quantity)}
+            {formatCents(lineTotal)}
           </div>
         </div>
       </div>

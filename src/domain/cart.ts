@@ -1,4 +1,4 @@
-import { AnyProductId, Product, PRODUCTS, DUMMY_PRODUCTS, getProduct } from './products';
+import { AnyProductId, Product, ALL_PRODUCTS, getProduct } from './products';
 
 export const MIN_QUANTITY = 1;
 export const MAX_QUANTITY = 99;
@@ -56,7 +56,7 @@ export function isCartEmpty(items: Partial<Record<AnyProductId, number>>): boole
 }
 
 /**
- * Calculates order total in cents (sum of line totals).
+ * Calculates order subtotal in cents (sum of line totals).
  */
 export function orderTotalCents(items: Partial<Record<AnyProductId, number>>): number {
   let total = 0;
@@ -72,12 +72,23 @@ export function orderTotalCents(items: Partial<Record<AnyProductId, number>>): n
 }
 
 /**
+ * Calculates coupon discount in integer cents:
+ * DUO10 = min(round-half-up(subtotal * 10%), 50000 cents)
+ */
+export function calculateCouponDiscount(subtotalCents: number, couponCode: string | null): number {
+  if (!couponCode || couponCode.trim().toUpperCase() !== 'DUO10') {
+    return 0;
+  }
+  const rawDiscount = Math.round(subtotalCents * 0.10);
+  return Math.min(rawDiscount, 50000);
+}
+
+/**
  * Returns populated Line objects for all items currently in the cart with qty > 0.
  */
 export function cartLines(items: Partial<Record<AnyProductId, number>>): Line[] {
   const lines: Line[] = [];
-  const allKnown = [...PRODUCTS, ...DUMMY_PRODUCTS];
-  for (const product of allKnown) {
+  for (const product of ALL_PRODUCTS) {
     const qty = items[product.id];
     if (qty !== undefined && qty > 0) {
       lines.push({

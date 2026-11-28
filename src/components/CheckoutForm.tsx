@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { ProductId } from '../domain/products';
 import { ValidationErrors } from '../domain/validation';
+import { formatCents } from '../domain/money';
+import { calculateCouponDiscount } from '../domain/cart';
 import {
   BoxIcon,
   TruckIcon,
@@ -49,19 +51,12 @@ export function CheckoutForm({
   const [showAvailableCoupons, setShowAvailableCoupons] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState<'card' | 'upi' | 'wallet'>('card');
 
-  // 10% discount up to ₹500 when DUO10 is applied
-  const discountCents = appliedCoupon === 'DUO10'
-    ? Math.min(Math.round(totalCents * 0.10), 500)
-    : 0;
+  // 10% discount up to ₹500 (50,000 cents) when DUO10 is applied
+  const discountCents = calculateCouponDiscount(totalCents, appliedCoupon);
   const finalTotalCents = Math.max(0, totalCents - discountCents);
 
-  const formattedSubtotal = totalCents === 0
-    ? '₹0'
-    : `₹${totalCents.toLocaleString('en-IN')}`;
-
-  const formattedTotal = finalTotalCents === 0
-    ? '₹0'
-    : `₹${finalTotalCents.toLocaleString('en-IN')}`;
+  const formattedSubtotal = formatCents(totalCents);
+  const formattedTotal = formatCents(finalTotalCents);
 
   const handleApplyCoupon = (codeToApply?: string) => {
     const rawCode = (codeToApply !== undefined ? codeToApply : couponInput).trim();
@@ -174,7 +169,7 @@ export function CheckoutForm({
               <TagIcon />
               <span>Coupon ({appliedCoupon} &middot; 10% off)</span>
             </div>
-            <span className="breakdown-value">- ₹{discountCents.toLocaleString('en-IN')}</span>
+            <span className="breakdown-value">- {formatCents(discountCents)}</span>
           </div>
         ) : (
           <div className="breakdown-row">

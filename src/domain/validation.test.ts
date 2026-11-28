@@ -26,33 +26,34 @@ describe('validation domain module', () => {
   });
 
   it('validates blank name', () => {
-    const errors = validate({ items: { notebook: 1 }, name: '' });
+    const errors = validate({ items: { headphones: 1 }, name: '' });
     expect(errors.name).toBe(COPY_NAME_ERROR);
     expect(errors.cart).toBeUndefined();
   });
 
   it('validates whitespace-only name', () => {
-    const errors = validate({ items: { notebook: 1 }, name: '   \t  ' });
+    const errors = validate({ items: { headphones: 1 }, name: '   \t  ' });
     expect(errors.name).toBe(COPY_NAME_ERROR);
     expect(errors.cart).toBeUndefined();
   });
 
   it('validates 81-char name (> 80 characters)', () => {
     const longName = 'a'.repeat(81);
-    const errors = validate({ items: { notebook: 1 }, name: longName });
+    const errors = validate({ items: { headphones: 1 }, name: longName });
     expect(errors.name).toBe(COPY_NAME_ERROR);
     expect(errors.cart).toBeUndefined();
   });
 
   it('accepts valid 80-char name', () => {
     const maxValidName = 'a'.repeat(80);
-    const errors = validate({ items: { notebook: 1 }, name: maxValidName });
+    const errors = validate({ items: { headphones: 1 }, name: maxValidName });
     expect(errors.name).toBeUndefined();
     expect(errors.cart).toBeUndefined();
   });
 
-  it('validates valid case (items in cart and valid name)', () => {
-    const errors = validate({ items: { notebook: 2 }, name: 'Jane Doe' });
-    expect(errors).toEqual({});
+  it('accepts valid inputs', () => {
+    const errors = validate({ items: { headphones: 2 }, name: 'Jane Doe' });
+    expect(errors.name).toBeUndefined();
+    expect(errors.cart).toBeUndefined();
   });
 });

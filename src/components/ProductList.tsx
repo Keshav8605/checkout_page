@@ -1,4 +1,4 @@
-import { AnyProductId, DUMMY_PRODUCTS } from '../domain/products';
+import { AnyProductId, PRODUCTS } from '../domain/products';
 import { formatProductPrice } from '../domain/money';
 
 interface ProductListProps {
@@ -17,7 +17,7 @@ export function ProductList({ onAdd, disabled }: ProductListProps) {
       </div>
 
       <div className="products-grid dummy-products-grid">
-        {DUMMY_PRODUCTS.map((product) => (
+        {PRODUCTS.map((product) => (
           <div key={product.id} className="product-card dummy-product-card">
             <div className="product-image-wrapper">
               <img

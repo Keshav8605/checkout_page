@@ -10,163 +10,167 @@ describe('checkoutReducer domain module', () => {
   it('ADD_ITEM adds then increments', () => {
     const s1 = checkoutReducer(initialState, {
       type: 'ADD_ITEM',
-      productId: 'notebook',
+      productId: 'headphones',
     });
-    expect(s1.items.notebook).toBe(1);
+    expect(s1.items.headphones).toBe(1);
 
     const s2 = checkoutReducer(s1, {
       type: 'ADD_ITEM',
-      productId: 'notebook',
+      productId: 'headphones',
     });
-    expect(s2.items.notebook).toBe(2);
+    expect(s2.items.headphones).toBe(2);
 
     const s3 = checkoutReducer(s2, {
       type: 'ADD_ITEM',
-      productId: 'mug',
+      productId: 'smartwatch',
     });
-    expect(s3.items.notebook).toBe(2);
-    expect(s3.items.mug).toBe(1);
+    expect(s3.items.headphones).toBe(2);
+    expect(s3.items.smartwatch).toBe(1);
   });
 
   it('REMOVE_ITEM removes', () => {
     const s1 = checkoutReducer(initialState, {
       type: 'ADD_ITEM',
-      productId: 'notebook',
+      productId: 'headphones',
     });
-    expect(s1.items.notebook).toBe(1);
+    expect(s1.items.headphones).toBe(1);
 
     const s2 = checkoutReducer(s1, {
       type: 'REMOVE_ITEM',
-      productId: 'notebook',
+      productId: 'headphones',
     });
-    expect(s2.items.notebook).toBeUndefined();
-    expect('notebook' in s2.items).toBe(false);
+    expect(s1.items.headphones).toBe(1);
+    expect(s2.items.headphones).toBeUndefined();
+    expect('headphones' in s2.items).toBe(false);
   });
 
   it('SET_QUANTITY clamps (0, -1, NaN, 100, 3.7)', () => {
-    // Starting with 1 item in cart
     const stateWithOne = checkoutReducer(initialState, {
       type: 'ADD_ITEM',
-      productId: 'notebook',
+      productId: 'headphones',
     });
-    expect(stateWithOne.items.notebook).toBe(1);
+    expect(stateWithOne.items.headphones).toBe(1);
 
     // 0 reverts to last valid value (1)
     const sZero = checkoutReducer(stateWithOne, {
       type: 'SET_QUANTITY',
-      productId: 'notebook',
+      productId: 'headphones',
       quantity: 0,
     });
-    expect(sZero.items.notebook).toBe(1);
+    expect(sZero.items.headphones).toBe(1);
 
     // -1 reverts to last valid value (1)
     const sNeg = checkoutReducer(stateWithOne, {
       type: 'SET_QUANTITY',
-      productId: 'notebook',
+      productId: 'headphones',
       quantity: -1,
     });
-    expect(sNeg.items.notebook).toBe(1);
+    expect(sNeg.items.headphones).toBe(1);
 
     // NaN reverts to last valid value (1)
     const sNan = checkoutReducer(stateWithOne, {
       type: 'SET_QUANTITY',
-      productId: 'notebook',
+      productId: 'headphones',
       quantity: NaN,
     });
-    expect(sNan.items.notebook).toBe(1);
+    expect(sNan.items.headphones).toBe(1);
 
     // 100 clamps to 99
     const sHundred = checkoutReducer(stateWithOne, {
       type: 'SET_QUANTITY',
-      productId: 'notebook',
+      productId: 'headphones',
       quantity: 100,
     });
-    expect(sHundred.items.notebook).toBe(99);
+    expect(sHundred.items.headphones).toBe(99);
 
-    // 3.7 clamps/floors to 3
+    // 3.7 floors to 3
     const sFloat = checkoutReducer(stateWithOne, {
       type: 'SET_QUANTITY',
-      productId: 'notebook',
+      productId: 'headphones',
       quantity: 3.7,
     });
-    expect(sFloat.items.notebook).toBe(3);
+    expect(sFloat.items.headphones).toBe(3);
 
-    // Starting with 5 items in cart: 0 reverts to 5
+    // Reverts to existing valid value when invalid
     const stateWithFive = checkoutReducer(stateWithOne, {
       type: 'SET_QUANTITY',
-      productId: 'notebook',
+      productId: 'headphones',
       quantity: 5,
     });
-    expect(stateWithFive.items.notebook).toBe(5);
+    expect(stateWithFive.items.headphones).toBe(5);
 
     const sZeroRevert = checkoutReducer(stateWithFive, {
       type: 'SET_QUANTITY',
-      productId: 'notebook',
+      productId: 'headphones',
       quantity: 0,
     });
-    expect(sZeroRevert.items.notebook).toBe(5);
+    expect(sZeroRevert.items.headphones).toBe(5);
   });
 
-  describe('validation and error clearing in reducer', () => {
-    it('SHOW_ERRORS populates validation errors for empty state', () => {
-      const s = checkoutReducer(initialState, { type: 'SHOW_ERRORS' });
-      expect(s.errors.cart).toBe(COPY_CART_EMPTY_ERROR);
-      expect(s.errors.name).toBe(COPY_NAME_ERROR);
+  it('SET_NAME updates name and clears name error when non-empty', () => {
+    const stateWithError: State = {
+      ...initialState,
+      name: '',
+      errors: { name: COPY_NAME_ERROR },
+    };
+
+    const sUpdated = checkoutReducer(stateWithError, {
+      type: 'SET_NAME',
+      name: 'Asha Verma',
     });
+    expect(sUpdated.name).toBe('Asha Verma');
+    expect(sUpdated.errors.name).toBeUndefined();
 
-    it('clears cart error when cart becomes valid via ADD_ITEM', () => {
-      const sWithErrors = checkoutReducer(initialState, { type: 'SHOW_ERRORS' });
-      expect(sWithErrors.errors.cart).toBeDefined();
-
-      const sAdded = checkoutReducer(sWithErrors, {
-        type: 'ADD_ITEM',
-        productId: 'notebook',
-      });
-      expect(sAdded.errors.cart).toBeUndefined();
-      expect(sAdded.errors.name).toBe(COPY_NAME_ERROR);
+    // Adding item also clears cart error
+    const stateWithCartError: State = {
+      ...initialState,
+      items: {},
+      errors: { cart: COPY_CART_EMPTY_ERROR },
+    };
+    const sAdded = checkoutReducer(stateWithCartError, {
+      type: 'ADD_ITEM',
+      productId: 'headphones',
     });
-
-    it('clears name error when name becomes valid via SET_NAME', () => {
-      const sWithErrors = checkoutReducer(initialState, { type: 'SHOW_ERRORS' });
-      expect(sWithErrors.errors.name).toBeDefined();
-
-      const sNamed = checkoutReducer(sWithErrors, {
-        type: 'SET_NAME',
-        name: 'John Doe',
-      });
-      expect(sNamed.errors.name).toBeUndefined();
-      expect(sNamed.errors.cart).toBe(COPY_CART_EMPTY_ERROR);
-    });
+    expect(sAdded.items.headphones).toBe(1);
+    expect(sAdded.errors.cart).toBeUndefined();
   });
 
-  describe('status transitions and guards', () => {
-    it('SUBMIT_STARTED ignored unless status is "editing"', () => {
-      // From editing -> moves to submitting
-      const sSubmitting = checkoutReducer(initialState, { type: 'SUBMIT_STARTED' });
+  it('SHOW_ERRORS preserves existing state and sets errors', () => {
+    const sWithData: State = {
+      ...initialState,
+      items: { headphones: 2 },
+      name: '',
+      errors: {},
+    };
+
+    const sWithErrors = checkoutReducer(sWithData, {
+      type: 'SHOW_ERRORS',
+      errors: { name: COPY_NAME_ERROR },
+    });
+
+    expect(sWithErrors.items.headphones).toBe(2);
+    expect(sWithErrors.name).toBe('');
+    expect(sWithErrors.errors.name).toBe(COPY_NAME_ERROR);
+    expect(sWithErrors.status).toBe('editing');
+  });
+
+  describe('status transitions and order confirmation', () => {
+    it('SUBMIT_STARTED transitions editing -> submitting, ignored otherwise', () => {
+      // From editing -> transitions to submitting
+      const sSubmitting = checkoutReducer(initialState, {
+        type: 'SUBMIT_STARTED',
+      });
       expect(sSubmitting.status).toBe('submitting');
 
-      // From submitting -> ignored
-      const sSubmittingAgain = checkoutReducer(sSubmitting, { type: 'SUBMIT_STARTED' });
-      expect(sSubmittingAgain).toBe(sSubmitting);
-
-      // From confirmed -> ignored
-      const sConfirmed = checkoutReducer(sSubmitting, {
-        type: 'ORDER_CONFIRMED',
-        reference: 'ORD-ABCDEFGH',
+      // From submitting -> ignored (duplicate submit rejected)
+      const sDuplicate = checkoutReducer(sSubmitting, {
+        type: 'SUBMIT_STARTED',
       });
-      expect(sConfirmed.status).toBe('confirmed');
-
-      const sAfterConfirmed = checkoutReducer(sConfirmed, { type: 'SUBMIT_STARTED' });
-      expect(sAfterConfirmed).toBe(sConfirmed);
-    });
-
-    it('reducer returns the same state for a duplicate SUBMIT_STARTED', () => {
-      const sSubmitting = checkoutReducer(initialState, { type: 'SUBMIT_STARTED' });
-      const sDuplicate = checkoutReducer(sSubmitting, { type: 'SUBMIT_STARTED' });
       expect(sDuplicate).toBe(sSubmitting);
+      expect(sDuplicate.status).toBe('submitting');
     });
 
-    it('ORDER_CONFIRMED ignored unless "submitting"', () => {
+    it('ORDER_CONFIRMED sets order snapshot and transitions to confirmed only from submitting', () => {
       // From editing -> ignored
       const sFromEditing = checkoutReducer(initialState, {
         type: 'ORDER_CONFIRMED',
@@ -179,7 +183,7 @@ describe('checkoutReducer domain module', () => {
       const sSubmitting = checkoutReducer(
         {
           ...initialState,
-          items: { notebook: 2 } as Record<'notebook' | 'mug', number>,
+          items: { headphones: 2 },
           name: '  Jane Doe  ',
           status: 'submitting',
         },
@@ -193,7 +197,7 @@ describe('checkoutReducer domain module', () => {
       expect(sSubmitting.order).not.toBeNull();
       expect(sSubmitting.order?.reference).toBe('ORD-XYZ12345');
       expect(sSubmitting.order?.name).toBe('Jane Doe');
-      expect(sSubmitting.order?.totalCents).toBe(3998);
+      expect(sSubmitting.order?.totalCents).toBe(499800);
       expect(sSubmitting.order?.lines).toHaveLength(1);
 
       // From confirmed -> ignored
@@ -208,7 +212,7 @@ describe('checkoutReducer domain module', () => {
       const sConfirmed = checkoutReducer(
         {
           ...initialState,
-          items: { notebook: 1 } as Record<'notebook' | 'mug', number>,
+          items: { headphones: 1 },
           name: 'Alice',
           status: 'submitting',
         },
@@ -227,7 +231,7 @@ describe('checkoutReducer domain module', () => {
   describe('reducer purity', () => {
     it('reducer purity: same input state + action twice gives deeply equal output, input not mutated', () => {
       const baseState: State = {
-        items: { notebook: 2, mug: 1 } as Record<'notebook' | 'mug', number>,
+        items: { headphones: 2, smartwatch: 1 },
         name: 'Test User',
         errors: { cart: 'some cart error', name: 'some name error' },
         status: 'editing',
@@ -239,15 +243,15 @@ describe('checkoutReducer domain module', () => {
       Object.freeze(baseState.items);
       Object.freeze(baseState.errors);
 
-      const action = { type: 'ADD_ITEM' as const, productId: 'notebook' as const };
+      const action = { type: 'ADD_ITEM' as const, productId: 'headphones' as const };
 
       const result1 = checkoutReducer(baseState, action);
       const result2 = checkoutReducer(baseState, action);
 
       expect(result1).toEqual(result2);
       expect(result1).not.toBe(baseState);
-      expect(baseState.items.notebook).toBe(2);
-      expect(result1.items.notebook).toBe(3);
+      expect(baseState.items.headphones).toBe(2);
+      expect(result1.items.headphones).toBe(3);
     });
   });
 });

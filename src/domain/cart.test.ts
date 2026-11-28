@@ -6,38 +6,54 @@ import {
   isCartEmpty,
   sanitizeQuantity,
   clampQuantity,
+  calculateCouponDiscount,
 } from './cart';
+import { PRODUCTS_BY_ID } from './products';
 
 describe('cart domain module', () => {
-  it('calculates line total: 3 x Notebook = 5997 cents', () => {
-    const total = lineTotalCents('notebook', 3);
-    expect(total).toBe(5997);
+  it('calculates line total: 3 x Wireless Headphones (249900¢) = 749700 cents', () => {
+    const total = lineTotalCents('headphones', 3);
+    expect(total).toBe(749700);
   });
 
-  it('calculates order total: Notebook x3 + Mug x2 = 7495 cents (no float drift)', () => {
-    const total = orderTotalCents({ notebook: 3, mug: 2 });
-    expect(total).toBe(7495);
+  it('calculates order total: Headphones x1 + Smart Watch x1 = 599800 cents (no float drift)', () => {
+    const total = orderTotalCents({ headphones: 1, smartwatch: 1 });
+    expect(total).toBe(599800);
+  });
+
+  it('calculates coupon discount according to spec: min(round-half-up(subtotal*10%), 50000 cents)', () => {
+    // 599800 cents * 10% = 59980 -> capped at 50000 cents (₹500.00)
+    expect(calculateCouponDiscount(599800, 'DUO10')).toBe(50000);
+    // 249900 cents * 10% = 24990 -> under cap
+    expect(calculateCouponDiscount(249900, 'DUO10')).toBe(24990);
+    // Round half up on fractions: 249915 cents * 10% = 24991.5 -> 24992
+    expect(calculateCouponDiscount(249915, 'DUO10')).toBe(24992);
+    // Zero subtotal
+    expect(calculateCouponDiscount(0, 'DUO10')).toBe(0);
+    // Unapplied or invalid coupon gives 0
+    expect(calculateCouponDiscount(599800, null)).toBe(0);
+    expect(calculateCouponDiscount(599800, 'INVALID')).toBe(0);
   });
 
   it('checks if cart is empty', () => {
     expect(isCartEmpty({})).toBe(true);
-    expect(isCartEmpty({ notebook: 0, mug: 0 })).toBe(true);
-    expect(isCartEmpty({ notebook: 1 })).toBe(false);
-    expect(isCartEmpty({ mug: 2 })).toBe(false);
+    expect(isCartEmpty({ headphones: 0, smartwatch: 0 })).toBe(true);
+    expect(isCartEmpty({ headphones: 1 })).toBe(false);
+    expect(isCartEmpty({ smartwatch: 2 })).toBe(false);
   });
 
   it('builds cartLines properly for items in cart', () => {
-    const lines = cartLines({ notebook: 3, mug: 2 });
+    const lines = cartLines({ headphones: 1, smartwatch: 1 });
     expect(lines).toHaveLength(2);
     expect(lines[0]).toEqual({
-      product: { id: 'notebook', name: 'Notebook', priceCents: 1999 },
-      quantity: 3,
-      lineTotalCents: 5997,
+      product: PRODUCTS_BY_ID.headphones,
+      quantity: 1,
+      lineTotalCents: 249900,
     });
     expect(lines[1]).toEqual({
-      product: { id: 'mug', name: 'Mug', priceCents: 749 },
-      quantity: 2,
-      lineTotalCents: 1498,
+      product: PRODUCTS_BY_ID.smartwatch,
+      quantity: 1,
+      lineTotalCents: 349900,
     });
   });
 

@@ -1,4 +1,4 @@
-import { ProductId, AnyProductId, DummyProductId } from './products';
+import { AnyProductId } from './products';
 import { cartLines, orderTotalCents, sanitizeQuantity } from './cart';
 import { validate, ValidationErrors } from './validation';
 
@@ -11,7 +11,7 @@ export interface OrderConfirmation {
   totalCents: number;
 }
 
-export type CartItems = Record<ProductId, number> & Partial<Record<DummyProductId, number>>;
+export type CartItems = Partial<Record<AnyProductId, number>>;
 
 export interface State {
   items: CartItems;

@@ -3,6 +3,7 @@ import { checkoutReducer, initialState } from './domain/checkoutReducer';
 import { generateReference } from './domain/reference';
 import { validate } from './domain/validation';
 import { orderTotalCents } from './domain/cart';
+import { formatCents } from './domain/money';
 import { Navbar } from './components/Navbar';
 import { ProductList } from './components/ProductList';
 import { Cart } from './components/Cart';
@@ -57,7 +58,7 @@ export default function App() {
   };
 
   if (isConfirmed && state.order) {
-    const displayTotal = `₹${state.order.totalCents.toLocaleString('en-IN')}`;
+    const displayTotal = formatCents(state.order.totalCents);
 
     return (
       <div className="trosto-app">
