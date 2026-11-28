@@ -58,6 +58,11 @@ export default function App() {
   };
 
   if (isConfirmed && state.order) {
+    const hasINR = state.order.lines.some((l) => l.product.currency === 'INR');
+    const displayTotal = hasINR
+      ? `₹${state.order.totalCents.toLocaleString('en-IN')}`
+      : formatCents(state.order.totalCents);
+
     return (
       <div className="trosto-app">
         <Navbar cartCount={0} />
@@ -88,9 +93,9 @@ export default function App() {
                 </span>
               </div>
               <div className="confirmation-row">
-                <span className="confirmation-row-label">Total amount paid:</span>
+                <span className="confirmation-row-label">Total:</span>
                 <span className="confirmation-total-amount">
-                  {formatCents(state.order.totalCents)}
+                  {displayTotal}
                 </span>
               </div>
               <div className="confirmation-row">
@@ -118,7 +123,7 @@ export default function App() {
 
       <main className="trosto-main-container">
         <div className="trosto-grid-layout">
-          {/* Left Column: Product Selection + Cart */}
+          {/* Left Column: Product Showcase + Cart */}
           <div className="trosto-left-column">
             <ProductList
               onAdd={(productId) => dispatch({ type: 'ADD_ITEM', productId })}
@@ -147,6 +152,7 @@ export default function App() {
               disabled={!isEditing}
               totalCents={totalCents}
               itemCount={totalItemsCount}
+              items={state.items}
               onNameChange={(name) => dispatch({ type: 'SET_NAME', name })}
               onPlaceOrder={handlePlaceOrder}
             />

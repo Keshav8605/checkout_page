@@ -1,4 +1,4 @@
-import { ProductId } from './products';
+import { AnyProductId } from './products';
 import { isCartEmpty } from './cart';
 
 // Exact copy strings from docs/PROJECT_SPEC.md
@@ -16,7 +16,7 @@ export interface ValidationErrors {
 }
 
 export function validate(state: {
-  items: Partial<Record<ProductId, number>>;
+  items: Partial<Record<AnyProductId, number>>;
   name: string;
 }): ValidationErrors {
   const errors: ValidationErrors = {};

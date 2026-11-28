@@ -1,13 +1,13 @@
-import { ProductId } from '../domain/products';
+import { AnyProductId } from '../domain/products';
 import { cartLines, isCartEmpty } from '../domain/cart';
 import { COPY_EMPTY_CART_INFO } from '../domain/validation';
 import { CartLine } from './CartLine';
 
 interface CartProps {
-  items: Record<ProductId, number>;
+  items: Partial<Record<AnyProductId, number>>;
   disabled?: boolean;
-  onQuantityChange: (productId: ProductId, qty: number) => void;
-  onRemove: (productId: ProductId) => void;
+  onQuantityChange: (productId: AnyProductId, qty: number) => void;
+  onRemove: (productId: AnyProductId) => void;
   onClearCart?: () => void;
 }
 

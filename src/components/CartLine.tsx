@@ -1,5 +1,5 @@
-import { ProductId, Product } from '../domain/products';
-import { formatCents } from '../domain/money';
+import { AnyProductId, Product } from '../domain/products';
+import { formatProductPrice } from '../domain/money';
 import { lineTotalCents } from '../domain/cart';
 import { NotebookIcon, MugIcon, TrashIcon, BookmarkIcon } from './Icons';
 
@@ -7,14 +7,9 @@ interface CartLineProps {
   product: Product;
   quantity: number;
   disabled?: boolean;
-  onQuantityChange: (productId: ProductId, qty: number) => void;
-  onRemove: (productId: ProductId) => void;
+  onQuantityChange: (productId: AnyProductId, qty: number) => void;
+  onRemove: (productId: AnyProductId) => void;
 }
-
-const PRODUCT_SUBTITLES: Record<ProductId, string> = {
-  notebook: 'Hardcover, ruled · 192 pages',
-  mug: 'Ceramic, 350ml · Matte finish',
-};
 
 export function CartLine({
   product,
@@ -48,7 +43,17 @@ export function CartLine({
     <div data-testid={`cart-line-${product.id}`} className="cart-line-item">
       {/* Product Image / Icon Box */}
       <div className="cart-item-thumbnail">
-        {product.id === 'notebook' ? <NotebookIcon /> : <MugIcon />}
+        {product.imageUrl ? (
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            className="cart-item-photo"
+          />
+        ) : product.id === 'notebook' ? (
+          <NotebookIcon />
+        ) : (
+          <MugIcon />
+        )}
       </div>
 
       {/* Main details and controls */}
@@ -56,10 +61,10 @@ export function CartLine({
         <div className="cart-item-top">
           <div className="cart-item-details">
             <h4 className="cart-item-title">{product.name}</h4>
-            <p className="cart-item-subtitle">{PRODUCT_SUBTITLES[product.id]}</p>
+            <p className="cart-item-subtitle">{product.subtitle}</p>
           </div>
           <div className="cart-item-unit-price">
-            {formatCents(product.priceCents)}
+            {formatProductPrice(product)}
           </div>
         </div>
 
@@ -118,7 +123,7 @@ export function CartLine({
               <span>Remove</span>
             </button>
 
-            {/* Bookmark button (dummy, matching screenshot) */}
+            {/* Bookmark button */}
             <button
               type="button"
               className="btn-line-bookmark"
@@ -129,12 +134,14 @@ export function CartLine({
             </button>
           </div>
 
-          {/* Line total */}
+          {/* Line total (data-testid="line-total-{product.id}") */}
           <div
             data-testid={`line-total-${product.id}`}
             className="cart-line-total"
           >
-            {formatCents(lineTotal)}
+            {product.currency === 'INR'
+              ? `₹${lineTotal.toLocaleString('en-IN')}`
+              : formatProductPrice(product, quantity)}
           </div>
         </div>
       </div>

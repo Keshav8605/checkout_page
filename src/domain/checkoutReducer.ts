@@ -1,35 +1,30 @@
-import { ProductId } from './products';
-import {
-  Line,
-  cartLines,
-  orderTotalCents,
-  sanitizeQuantity,
-  isCartEmpty,
-  MAX_QUANTITY,
-} from './cart';
-import { ValidationErrors, validate } from './validation';
+import { ProductId, AnyProductId, DummyProductId } from './products';
+import { cartLines, orderTotalCents, sanitizeQuantity } from './cart';
+import { validate, ValidationErrors } from './validation';
 
 export type Status = 'editing' | 'submitting' | 'confirmed';
 
-export interface Order {
+export interface OrderConfirmation {
   reference: string;
   name: string;
-  lines: Line[];
+  lines: ReturnType<typeof cartLines>;
   totalCents: number;
 }
 
+export type CartItems = Record<ProductId, number> & Partial<Record<DummyProductId, number>>;
+
 export interface State {
-  items: Record<ProductId, number>;
+  items: CartItems;
   name: string;
   errors: ValidationErrors;
   status: Status;
-  order: Order | null;
+  order: OrderConfirmation | null;
 }
 
 export type Action =
-  | { type: 'ADD_ITEM'; productId: ProductId }
-  | { type: 'REMOVE_ITEM'; productId: ProductId }
-  | { type: 'SET_QUANTITY'; productId: ProductId; quantity: number }
+  | { type: 'ADD_ITEM'; productId: AnyProductId }
+  | { type: 'REMOVE_ITEM'; productId: AnyProductId }
+  | { type: 'SET_QUANTITY'; productId: AnyProductId; quantity: number }
   | { type: 'SET_NAME'; name: string }
   | { type: 'SHOW_ERRORS'; errors?: ValidationErrors }
   | { type: 'SUBMIT_STARTED' }
@@ -37,7 +32,7 @@ export type Action =
   | { type: 'RESET' };
 
 export const initialState: State = {
-  items: {} as Record<ProductId, number>,
+  items: {} as CartItems,
   name: '',
   errors: {},
   status: 'editing',
@@ -49,15 +44,20 @@ export function checkoutReducer(state: State, action: Action): State {
     case 'ADD_ITEM': {
       if (state.status !== 'editing') return state;
       const currentQty = state.items[action.productId] ?? 0;
-      const nextQty = Math.min(MAX_QUANTITY, currentQty + 1);
-      const nextItems: Record<ProductId, number> = {
+      const nextQty = Math.min(99, currentQty + 1);
+      const nextItems: CartItems = {
         ...state.items,
         [action.productId]: nextQty,
       };
 
-      const nextErrors: ValidationErrors = { ...state.errors };
-      if (nextErrors.cart && !isCartEmpty(nextItems)) {
-        delete nextErrors.cart;
+      // Clear cart error if it now has at least one valid item
+      let nextErrors = state.errors;
+      if (state.errors.cart) {
+        const validation = validate({ items: nextItems, name: state.name });
+        if (!validation.cart) {
+          nextErrors = { ...state.errors };
+          delete nextErrors.cart;
+        }
       }
 
       return {
@@ -70,7 +70,7 @@ export function checkoutReducer(state: State, action: Action): State {
     case 'REMOVE_ITEM': {
       if (state.status !== 'editing') return state;
       if (!(action.productId in state.items)) return state;
-      const nextItems: Record<ProductId, number> = { ...state.items };
+      const nextItems: CartItems = { ...state.items };
       delete nextItems[action.productId];
 
       return {
@@ -84,30 +84,29 @@ export function checkoutReducer(state: State, action: Action): State {
       const currentQty = state.items[action.productId] ?? 1;
       const nextQty = sanitizeQuantity(action.quantity, currentQty);
 
-      const nextItems: Record<ProductId, number> = {
+      const nextItems: CartItems = {
         ...state.items,
         [action.productId]: nextQty,
       };
 
-      const nextErrors: ValidationErrors = { ...state.errors };
-      if (nextErrors.cart && !isCartEmpty(nextItems)) {
-        delete nextErrors.cart;
-      }
-
       return {
         ...state,
         items: nextItems,
-        errors: nextErrors,
       };
     }
 
     case 'SET_NAME': {
       if (state.status !== 'editing') return state;
       const nextName = action.name;
-      const nextErrors: ValidationErrors = { ...state.errors };
-      const trimmed = nextName.trim();
-      if (nextErrors.name && trimmed.length > 0 && trimmed.length <= 80) {
-        delete nextErrors.name;
+
+      // Clear name error if it becomes valid
+      let nextErrors = state.errors;
+      if (state.errors.name) {
+        const validation = validate({ items: state.items, name: nextName });
+        if (!validation.name) {
+          nextErrors = { ...state.errors };
+          delete nextErrors.name;
+        }
       }
 
       return {
@@ -119,30 +118,27 @@ export function checkoutReducer(state: State, action: Action): State {
 
     case 'SHOW_ERRORS': {
       if (state.status !== 'editing') return state;
-      const errors = action.errors ?? validate(state);
+      const errors = action.errors ?? validate({ items: state.items, name: state.name });
       return {
         ...state,
-        errors,
+        errors: { ...errors },
       };
     }
 
     case 'SUBMIT_STARTED': {
-      if (state.status !== 'editing') {
-        return state;
-      }
+      if (state.status !== 'editing') return state;
       return {
         ...state,
         status: 'submitting',
-        errors: {},
       };
     }
 
     case 'ORDER_CONFIRMED': {
-      if (state.status !== 'submitting') {
-        return state;
-      }
+      if (state.status !== 'submitting') return state;
+
       const lines = cartLines(state.items);
       const totalCents = orderTotalCents(state.items);
+
       return {
         ...state,
         status: 'confirmed',
@@ -159,7 +155,8 @@ export function checkoutReducer(state: State, action: Action): State {
       return initialState;
     }
 
-    default:
+    default: {
       return state;
+    }
   }
 }
