@@ -67,13 +67,6 @@ export function Cart({
       <div className="cart-footer-actions">
         <button
           type="button"
-          className="btn-save-cart"
-          disabled={disabled || empty}
-        >
-          Save cart
-        </button>
-        <button
-          type="button"
           className="btn-clear-cart"
           disabled={disabled || empty}
           onClick={onClearCart}

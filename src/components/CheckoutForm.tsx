@@ -34,8 +34,23 @@ export function CheckoutForm({
 }: CheckoutFormProps) {
   const nameInputRef = useRef<HTMLInputElement>(null);
   const cartErrorRef = useRef<HTMLDivElement>(null);
-  const [couponCode, setCouponCode] = useState('duo10');
+  const [couponInput, setCouponInput] = useState('duo10');
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>('DUO10');
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [showAvailableCoupons, setShowAvailableCoupons] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState<'card' | 'upi' | 'wallet'>('card');
+
+  const handleApplyCoupon = (codeToApply?: string) => {
+    const rawCode = (codeToApply !== undefined ? codeToApply : couponInput).trim();
+    if (rawCode.toUpperCase() === 'DUO10') {
+      setAppliedCoupon('DUO10');
+      setCouponError(null);
+      setCouponInput('DUO10');
+    } else {
+      setAppliedCoupon(null);
+      setCouponError('Coupon is invalid');
+    }
+  };
 
   const formattedTotal = totalCents === 0
     ? '₹0'
@@ -92,13 +107,23 @@ export function CheckoutForm({
           <span className="breakdown-value">₹0</span>
         </div>
 
-        <div className="breakdown-row text-discount">
-          <div className="breakdown-label">
-            <TagIcon />
-            <span>Coupon (DUO10)</span>
+        {appliedCoupon ? (
+          <div className="breakdown-row text-discount">
+            <div className="breakdown-label">
+              <TagIcon />
+              <span>Coupon ({appliedCoupon})</span>
+            </div>
+            <span className="breakdown-value">- ₹0</span>
           </div>
-          <span className="breakdown-value">- ₹0</span>
-        </div>
+        ) : (
+          <div className="breakdown-row">
+            <div className="breakdown-label">
+              <TagIcon />
+              <span>Coupon</span>
+            </div>
+            <span className="breakdown-value">None</span>
+          </div>
+        )}
 
         <div className="summary-divider" />
 
@@ -111,24 +136,75 @@ export function CheckoutForm({
         </div>
       </div>
 
-      {/* Coupon input */}
+      {/* Coupon section */}
       <div className="coupon-box">
         <div className="coupon-input-wrapper">
           <input
             type="text"
-            value={couponCode}
-            onChange={(e) => setCouponCode(e.target.value)}
+            value={couponInput}
+            onChange={(e) => {
+              setCouponInput(e.target.value);
+              setCouponError(null);
+            }}
             placeholder="Enter coupon code"
-            className="coupon-input"
+            className={`coupon-input ${couponError ? 'coupon-input-invalid' : ''}`}
             aria-label="Coupon code"
           />
-          <button type="button" className="btn-coupon-apply">
+          <button
+            type="button"
+            className="btn-coupon-apply"
+            onClick={() => handleApplyCoupon()}
+          >
             Apply
           </button>
         </div>
-        <div className="coupon-applied-status">
-          Applied DUO10 &#10003;
+
+        {/* Dynamic status feedback */}
+        {couponError && (
+          <div className="coupon-error-status">
+            {couponError}
+          </div>
+        )}
+
+        {appliedCoupon && !couponError && (
+          <div className="coupon-applied-status">
+            Applied {appliedCoupon} &#10003;
+          </div>
+        )}
+
+        {/* View all available coupons toggle */}
+        <div className="view-coupons-row">
+          <button
+            type="button"
+            className="btn-view-coupons-toggle"
+            onClick={() => setShowAvailableCoupons((prev) => !prev)}
+          >
+            {showAvailableCoupons ? 'Hide available coupons' : 'View all available coupons'}
+          </button>
         </div>
+
+        {/* Available coupons list */}
+        {showAvailableCoupons && (
+          <div className="available-coupons-container">
+            <div className="available-coupon-card">
+              <div className="coupon-card-header">
+                <span className="coupon-code-pill">DUO10</span>
+                {appliedCoupon === 'DUO10' ? (
+                  <span className="badge-coupon-applied">Already applied &#10003;</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn-apply-coupon-card"
+                    onClick={() => handleApplyCoupon('DUO10')}
+                  >
+                    Apply
+                  </button>
+                )}
+              </div>
+              <p className="coupon-card-desc">Special promotional offer for instant checkout discount.</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Shipping address & Buyer Form */}
