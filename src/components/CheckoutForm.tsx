@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ProductId } from '../domain/products';
 import { ValidationErrors, validateStreetAddress } from '../domain/validation';
 import { formatCents } from '../domain/money';
@@ -57,6 +57,12 @@ export function CheckoutForm({
 
   const formattedSubtotal = formatCents(totalCents);
   const formattedTotal = formatCents(finalTotalCents);
+
+  useEffect(() => {
+    if (errors.cart) {
+      cartErrorRef.current?.focus();
+    }
+  }, [errors.cart]);
 
   const handleApplyCoupon = (codeToApply?: string) => {
     const rawCode = (codeToApply !== undefined ? codeToApply : couponInput).trim();
@@ -198,6 +204,7 @@ export function CheckoutForm({
         <div className="coupon-input-wrapper">
           <input
             type="text"
+            data-testid="coupon-input"
             value={couponInput}
             onChange={(e) => {
               setCouponInput(e.target.value);
@@ -209,6 +216,7 @@ export function CheckoutForm({
           />
           <button
             type="button"
+            data-testid="btn-coupon-apply"
             className="btn-coupon-apply"
             disabled={!couponInput.trim()}
             onClick={() => handleApplyCoupon()}
@@ -219,18 +227,19 @@ export function CheckoutForm({
 
         {/* Dynamic status feedback */}
         {couponError && (
-          <div className="coupon-error-status">
+          <div data-testid="coupon-error" className="coupon-error-status">
             {couponError}
           </div>
         )}
 
         {appliedCoupon && !couponError && (
           <div className="coupon-applied-status-row">
-            <span className="coupon-applied-status">
+            <span data-testid="coupon-applied-status" className="coupon-applied-status">
               Applied {appliedCoupon} (10% off up to ₹500) &#10003;
             </span>
             <button
               type="button"
+              data-testid="btn-remove-coupon"
               className="btn-remove-coupon"
               onClick={handleRemoveCoupon}
               aria-label={`Remove coupon ${appliedCoupon}`}
@@ -244,6 +253,7 @@ export function CheckoutForm({
         <div className="view-coupons-row">
           <button
             type="button"
+            data-testid="btn-toggle-available-coupons"
             className="btn-view-coupons-toggle"
             onClick={() => setShowAvailableCoupons((prev) => !prev)}
           >
@@ -262,6 +272,7 @@ export function CheckoutForm({
                 ) : (
                   <button
                     type="button"
+                    data-testid="btn-apply-coupon-card"
                     className="btn-apply-coupon-card"
                     onClick={() => handleApplyCoupon('DUO10')}
                   >
@@ -288,6 +299,7 @@ export function CheckoutForm({
             {isAddressSaved && (
               <button
                 type="button"
+                data-testid="btn-edit-address"
                 className="btn-edit-link"
                 onClick={handleEditAddress}
               >
@@ -305,6 +317,7 @@ export function CheckoutForm({
                 </label>
                 <input
                   id="full-name"
+                  data-testid="name-input"
                   ref={nameInputRef}
                   type="text"
                   value={name}
@@ -321,7 +334,7 @@ export function CheckoutForm({
                   placeholder="e.g. Asha Verma"
                 />
                 {(errors.name || nameValidationError) && (
-                  <div id="name-error" role="alert" className="error-alert">
+                  <div id="name-error" data-testid="name-error" role="alert" className="error-alert">
                     {errors.name || nameValidationError}
                   </div>
                 )}
@@ -333,6 +346,7 @@ export function CheckoutForm({
                 </label>
                 <input
                   id="street-address"
+                  data-testid="street-address-input"
                   ref={streetInputRef}
                   type="text"
                   aria-label="Street, city, ZIP"
@@ -348,7 +362,7 @@ export function CheckoutForm({
                   className={`form-input ${addressError ? 'input-error' : ''}`}
                 />
                 {addressError && (
-                  <div id="address-error" role="alert" className="error-alert">
+                  <div id="address-error" data-testid="address-error" role="alert" className="error-alert">
                     {addressError}
                   </div>
                 )}
@@ -356,6 +370,7 @@ export function CheckoutForm({
 
               <button
                 type="button"
+                data-testid="btn-save-address"
                 className="btn-save-address"
                 disabled={disabled || isSubmitting}
                 onClick={handleSaveAddress}
@@ -365,7 +380,7 @@ export function CheckoutForm({
             </div>
           ) : (
             /* Saved State: Save address button removed, shows shipping to & address */
-            <div className="saved-address-card">
+            <div data-testid="saved-address-card" className="saved-address-card">
               <div className="saved-address-content">
                 <div className="saved-recipient-line">
                   <span className="saved-label">Shipping to:</span>
@@ -388,6 +403,7 @@ export function CheckoutForm({
           <div className="payment-tabs" role="radiogroup" aria-label="Payment method">
             <button
               type="button"
+              data-testid="payment-card"
               className={`payment-tab ${selectedPayment === 'card' ? 'active' : ''}`}
               onClick={() => setSelectedPayment('card')}
               aria-checked={selectedPayment === 'card'}
@@ -398,6 +414,7 @@ export function CheckoutForm({
             </button>
             <button
               type="button"
+              data-testid="payment-upi"
               className={`payment-tab ${selectedPayment === 'upi' ? 'active' : ''}`}
               onClick={() => setSelectedPayment('upi')}
               aria-checked={selectedPayment === 'upi'}
@@ -407,6 +424,7 @@ export function CheckoutForm({
             </button>
             <button
               type="button"
+              data-testid="payment-wallet"
               className={`payment-tab ${selectedPayment === 'wallet' ? 'active' : ''}`}
               onClick={() => setSelectedPayment('wallet')}
               aria-checked={selectedPayment === 'wallet'}
@@ -421,6 +439,7 @@ export function CheckoutForm({
         {errors.cart && (
           <div
             id="cart-error"
+            data-testid="cart-error"
             ref={cartErrorRef}
             role="alert"
             tabIndex={-1}
@@ -431,7 +450,7 @@ export function CheckoutForm({
         )}
 
         {isSubmitting && (
-          <div role="status" className="status-processing">
+          <div role="status" data-testid="processing-status" className="status-processing">
             Processing your order...
           </div>
         )}
@@ -439,6 +458,7 @@ export function CheckoutForm({
         {/* Checkout Button: Accessible name "Place Order" per test contract */}
         <button
           type="submit"
+          data-testid="btn-place-order"
           aria-label="Place Order"
           className="btn-checkout"
           disabled={disabled || isSubmitting}

@@ -29,5 +29,9 @@ export default tseslint.config(
   {
     ...playwright.configs['flat/recommended'],
     files: ['tests/e2e/**/*.{ts,tsx}'],
+    rules: {
+      ...playwright.configs['flat/recommended'].rules,
+      'react-hooks/rules-of-hooks': 'off',
+    },
   },
 );

@@ -74,6 +74,7 @@ export function CartLine({
             <div className="stepper-pill">
               <button
                 type="button"
+                data-testid={`btn-decrease-${product.id}`}
                 className="stepper-btn"
                 aria-label={`Decrease quantity of ${product.name}`}
                 disabled={disabled || quantity <= 1}
@@ -90,6 +91,7 @@ export function CartLine({
               </label>
               <input
                 id={`qty-${product.id}`}
+                data-testid={`quantity-input-${product.id}`}
                 type="number"
                 min={1}
                 max={99}
@@ -102,6 +104,7 @@ export function CartLine({
 
               <button
                 type="button"
+                data-testid={`btn-increase-${product.id}`}
                 className="stepper-btn"
                 aria-label={`Increase quantity of ${product.name}`}
                 disabled={disabled || quantity >= 99}
@@ -114,6 +117,7 @@ export function CartLine({
             {/* Remove button */}
             <button
               type="button"
+              data-testid={`btn-remove-${product.id}`}
               className="btn-line-remove"
               aria-label={`Remove ${product.name}`}
               disabled={disabled}

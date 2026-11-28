@@ -103,6 +103,7 @@ export default function App() {
 
             <button
               type="button"
+              data-testid="btn-start-new-order"
               className="btn-start-new-order"
               onClick={handleReset}
             >

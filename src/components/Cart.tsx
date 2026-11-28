@@ -67,6 +67,7 @@ export function Cart({
       <div className="cart-footer-actions">
         <button
           type="button"
+          data-testid="btn-clear-cart"
           className="btn-clear-cart"
           disabled={disabled || empty}
           onClick={onClearCart}

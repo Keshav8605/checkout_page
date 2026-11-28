@@ -17,14 +17,18 @@ export interface Line {
  * - decimal numbers are truncated via Math.floor
  */
 export function sanitizeQuantity(raw: unknown, lastValidQty = 1): number {
-  const num = typeof raw === 'number' ? raw : Number(raw);
-  if (Number.isNaN(num) || num < MIN_QUANTITY) {
+  try {
+    const num = typeof raw === 'number' ? raw : Number(raw);
+    if (Number.isNaN(num) || num < MIN_QUANTITY) {
+      return lastValidQty;
+    }
+    if (num > MAX_QUANTITY) {
+      return MAX_QUANTITY;
+    }
+    return Math.floor(num);
+  } catch {
     return lastValidQty;
   }
-  if (num > MAX_QUANTITY) {
-    return MAX_QUANTITY;
-  }
-  return Math.floor(num);
 }
 
 /**
