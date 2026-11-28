@@ -237,16 +237,7 @@ export function CheckoutForm({
               <div className="coupon-card-header">
                 <span className="coupon-code-pill">DUO10</span>
                 {appliedCoupon === 'DUO10' ? (
-                  <div className="coupon-applied-actions-group">
-                    <span className="badge-coupon-applied">Applied &#10003;</span>
-                    <button
-                      type="button"
-                      className="btn-remove-coupon-card"
-                      onClick={handleRemoveCoupon}
-                    >
-                      Remove
-                    </button>
-                  </div>
+                  <span className="badge-coupon-applied">Applied &#10003;</span>
                 ) : (
                   <button
                     type="button"
