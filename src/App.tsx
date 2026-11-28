@@ -2,7 +2,6 @@ import { useReducer, useRef } from 'react';
 import { checkoutReducer, initialState } from './domain/checkoutReducer';
 import { generateReference } from './domain/reference';
 import { validate } from './domain/validation';
-import { formatCents } from './domain/money';
 import { orderTotalCents } from './domain/cart';
 import { Navbar } from './components/Navbar';
 import { ProductList } from './components/ProductList';
@@ -58,10 +57,7 @@ export default function App() {
   };
 
   if (isConfirmed && state.order) {
-    const hasINR = state.order.lines.some((l) => l.product.currency === 'INR');
-    const displayTotal = hasINR
-      ? `₹${state.order.totalCents.toLocaleString('en-IN')}`
-      : formatCents(state.order.totalCents);
+    const displayTotal = `₹${state.order.totalCents.toLocaleString('en-IN')}`;
 
     return (
       <div className="trosto-app">

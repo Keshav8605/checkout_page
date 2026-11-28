@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
-import { ProductId, getProduct } from '../domain/products';
+import { ProductId } from '../domain/products';
 import { ValidationErrors } from '../domain/validation';
-import { formatCents } from '../domain/money';
 import {
   BoxIcon,
   TruckIcon,
@@ -30,7 +29,6 @@ export function CheckoutForm({
   disabled,
   totalCents,
   itemCount,
-  items,
   onNameChange,
   onPlaceOrder,
 }: CheckoutFormProps) {
@@ -39,19 +37,9 @@ export function CheckoutForm({
   const [couponCode, setCouponCode] = useState('duo10');
   const [selectedPayment, setSelectedPayment] = useState<'card' | 'upi' | 'wallet'>('card');
 
-  const hasINR = items
-    ? Object.entries(items).some(([id, qty]) => {
-        if (qty && qty > 0) {
-          const p = getProduct(id);
-          return p?.currency === 'INR';
-        }
-        return false;
-      })
-    : false;
-
-  const formattedTotal = hasINR
-    ? `₹${totalCents.toLocaleString('en-IN')}`
-    : formatCents(totalCents);
+  const formattedTotal = totalCents === 0
+    ? '₹0'
+    : `₹${totalCents.toLocaleString('en-IN')}`;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,7 +89,7 @@ export function CheckoutForm({
             <ReceiptIcon />
             <span>Tax</span>
           </div>
-          <span className="breakdown-value">{hasINR ? '₹0' : '$0.00'}</span>
+          <span className="breakdown-value">₹0</span>
         </div>
 
         <div className="breakdown-row text-discount">
@@ -109,7 +97,7 @@ export function CheckoutForm({
             <TagIcon />
             <span>Coupon (DUO10)</span>
           </div>
-          <span className="breakdown-value">{hasINR ? '- ₹0' : '- $0.00'}</span>
+          <span className="breakdown-value">- ₹0</span>
         </div>
 
         <div className="summary-divider" />

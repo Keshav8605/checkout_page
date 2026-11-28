@@ -7,6 +7,8 @@ export class CheckoutPage {
   readonly heading: Locator;
 
   // Product actions & locators
+  readonly addHeadphonesButton: Locator;
+  readonly addWatchButton: Locator;
   readonly addNotebookButton: Locator;
   readonly addMugButton: Locator;
 
@@ -37,8 +39,10 @@ export class CheckoutPage {
     this.heading = page.getByRole('heading', { level: 1, name: 'Mini Store Checkout' });
 
     // Products
-    this.addNotebookButton = page.getByRole('button', { name: 'Add Notebook to cart' });
-    this.addMugButton = page.getByRole('button', { name: 'Add Mug to cart' });
+    this.addHeadphonesButton = page.getByRole('button', { name: 'Add Wireless Headphones to cart' });
+    this.addWatchButton = page.getByRole('button', { name: 'Add Smart Watch to cart' });
+    this.addNotebookButton = this.addHeadphonesButton;
+    this.addMugButton = this.addWatchButton;
 
     // Cart
     this.emptyCartInfo = page.getByText('No items yet. Add a product to get started.');
