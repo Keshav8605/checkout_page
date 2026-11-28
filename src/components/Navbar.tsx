@@ -1,4 +1,4 @@
-import { TrostoLogo, SearchIcon, GlobeIcon, CartIcon, UserIcon } from './Icons';
+import { OrderlyLogo, SearchIcon, GlobeIcon, CartIcon, UserIcon } from './Icons';
 
 interface NavbarProps {
   cartCount?: number;
@@ -10,8 +10,8 @@ export function Navbar({ cartCount = 0 }: NavbarProps) {
       <div className="navbar-container">
         {/* Brand */}
         <div className="navbar-brand">
-          <TrostoLogo />
-          <span className="brand-name">Trosto</span>
+          <OrderlyLogo />
+          <span className="brand-name">Orderly</span>
         </div>
 
         {/* Navigation links */}

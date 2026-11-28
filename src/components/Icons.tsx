@@ -1,10 +1,12 @@
-export function TrostoLogo() {
+export function OrderlyLogo() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM11.05 17.29C9.28 17.06 7.78 15.86 7.22 14.19C6.67 12.51 7.15 10.66 8.44 9.47L14.47 3.95C14.78 3.67 15.26 3.73 15.5 4.07C15.71 4.37 15.68 4.77 15.42 5.03L9.83 10.59C9.17 11.25 8.94 12.22 9.25 13.11C9.55 14 10.35 14.62 11.28 14.71C12.21 14.8 13.08 14.33 13.51 13.5L16.29 8.16C16.49 7.78 16.96 7.63 17.34 7.83C17.72 8.03 17.87 8.5 17.67 8.88L14.89 14.22C14.15 15.64 12.67 16.5 11.05 17.29Z" fill="currentColor" />
     </svg>
   );
 }
+
+export const TrostoLogo = OrderlyLogo;
 
 export function SearchIcon() {
   return (
