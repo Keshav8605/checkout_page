@@ -231,7 +231,7 @@ export function CheckoutForm({
             type="button"
             data-testid="btn-coupon-apply"
             className="btn-coupon-apply"
-            disabled={!couponInput.trim()}
+            disabled={!couponInput.trim() || itemCount === 0}
             onClick={() => handleApplyCoupon()}
           >
             Apply
@@ -287,6 +287,7 @@ export function CheckoutForm({
                     type="button"
                     data-testid="btn-apply-coupon-card"
                     className="btn-apply-coupon-card"
+                    disabled={itemCount === 0}
                     onClick={() => handleApplyCoupon('DUO10')}
                   >
                     Apply

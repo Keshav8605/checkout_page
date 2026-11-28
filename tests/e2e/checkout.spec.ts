@@ -308,6 +308,12 @@ test.describe('Orderly Checkout E2E Test Suite', () => {
     confirmationPage,
     orderLogger,
   }) => {
+    // Verify coupon cannot be applied on an empty cart
+    await expect(checkoutFormPage.applyCouponButton).toBeDisabled();
+    await checkoutFormPage.couponInput.fill('DUO10');
+    await expect(checkoutFormPage.applyCouponButton).toBeDisabled();
+    await expect(checkoutFormPage.couponAppliedStatus).toBeHidden();
+
     await checkoutFormPage.fillName('Asha Verma');
 
     // Attempt to submit empty cart
