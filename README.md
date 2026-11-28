@@ -1,4 +1,6 @@
-# Mini Store Checkout
+# Orderly - Mini Store Checkout
+
+[![CI](https://github.com/Keshav8605/checkout_page/actions/workflows/ci.yml/badge.svg)](https://github.com/Keshav8605/checkout_page/actions/workflows/ci.yml)
 
 ## Overview & Features
 **Mini Store Checkout** is a lightweight, accessible single-page checkout application designed for correctness, deterministic state handling, and automated browser verification. Customers can add fixed synthetic products (Notebook and Mug) to their cart, adjust quantities using interactive steppers or direct input, validate customer name input with explicit inline alerts and programmatic focus management, and submit an order with simulated asynchronous processing. The application features zero floating-point math, strict client-side validation, clean state lifecycle without storage leaks, and a comprehensive test suite across unit and Playwright end-to-end tests.
@@ -54,17 +56,29 @@ The server starts with strict port binding on `5173`, ensuring automated tests a
 
 ## Running Tests & Reports
 
-### 1. Domain Unit Tests (Vitest)
-Executes isolated tests for money formatting, cart selectors, integer math, validation rules, cryptographically secure reference generation, and reducer state transitions:
+### 1. Domain Unit & Coverage Tests (Vitest)
+Executes isolated tests for money formatting, cart selectors, integer math, validation rules, cryptographically secure reference generation, fast-check properties, and reducer state transitions:
 ```bash
+# Run unit tests
 npm run test:unit
+
+# Run tests with V8 coverage report & threshold enforcement
+npm run test:coverage
 ```
 
 ### 2. Browser End-to-End Tests (Playwright)
-Playwright automatically boots the web server and runs the Chromium test suite against `http://localhost:5173`:
-- **Headless mode** (default CI/CLI runner):
+Playwright automatically boots the web server and runs automated browser tests against `http://localhost:5173`:
+- **Run all E2E tests**:
   ```bash
   npm run test:e2e
+  ```
+- **Run smoke tests only (`@smoke` tagged)**:
+  ```bash
+  npm run test:smoke
+  ```
+- **Run entire test suite (Vitest + Playwright)**:
+  ```bash
+  npm run test:all
   ```
 - **Headed mode** (visible browser window):
   ```bash
@@ -189,5 +203,4 @@ Screenshots, video recordings, and console logs from manual exploratory sessions
 - [Project Specification (docs/PROJECT_SPEC.md)](docs/PROJECT_SPEC.md)
 - [Test Plan & Risk Matrix (docs/TEST_PLAN.md)](docs/TEST_PLAN.md)
 - [Test Results & Effectiveness Report (docs/TEST_RESULTS.md)](docs/TEST_RESULTS.md)
-#   c h e c k o u t _ p a g e  
- 
+
