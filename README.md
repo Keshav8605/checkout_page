@@ -189,3 +189,5 @@ Screenshots, video recordings, and console logs from manual exploratory sessions
 - [Project Specification (docs/PROJECT_SPEC.md)](docs/PROJECT_SPEC.md)
 - [Test Plan & Risk Matrix (docs/TEST_PLAN.md)](docs/TEST_PLAN.md)
 - [Test Results & Effectiveness Report (docs/TEST_RESULTS.md)](docs/TEST_RESULTS.md)
+#   c h e c k o u t _ p a g e  
+ 
