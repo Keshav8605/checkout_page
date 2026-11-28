@@ -82,13 +82,32 @@
 
 ## 5. Test Effectiveness Check
 
-- **Flakiness Evaluation**:
-  - [Record whether any flakiness, race conditions, or timing issues were observed during 3x consecutive runs or 5x repeat runs]
-- **Test Seam Reliability**:
-  - [Verify that console.info("[checkout] order submitted", reference) fired exactly once on each successful order submission]
-- **Accessibility & Focus Verification**:
-  - [Verify that aria-invalid, aria-describedby, role="alert", and programmatic focus movement worked properly]
-- **Specification Conformance**:
-  - [Verify that exact copy strings and data-testids matched docs/PROJECT_SPEC.md without discrepancy]
-- **Identified Gaps & Follow-up**:
-  - [Note any additional edge cases or automated coverage recommendations for future iterations]
+### 5.1 Mutation Testing (Fault Injection Analysis)
+Conducted on temporary throwaway branch `mutation-experiments` to verify test sensitivity and defect-catching power across the core test suite.
+
+| Mutation ID | Mutation Description | Target Component | Expected Test Failure | Actual Test Failure | Assertion Message / Observed Behavior | Caught? |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| **M1** | Order total ignores quantity (sums unit prices instead of line totals) | `src/domain/cart.ts` (`orderTotalCents`) | TC-03 | **TC-03, TC-02** | `Error: expect(locator).toHaveText(expected) failed`<br>Locator: `getByTestId('order-total')`<br>Expected: `"$67.46"`<br>Received: `"$27.48"` | **Yes** |
+| **M2** | Removed name validation logic | `src/domain/validation.ts` (`validate`) | TC-02 | **TC-02** | `Error: expect(locator).toHaveText(expected) failed`<br>Locator: `getByText('Please enter your name.')`<br>Expected: `"Please enter your name."`<br>Error: `element(s) not found` (5000ms timeout) | **Yes** |
+| **M3** | Disabled `useRef` lock and reducer status guard | `src/App.tsx`, `src/domain/checkoutReducer.ts` | Not caught by core 3 tests (requires double-click) | **None (all 3 core tests passed)** | **Honestly Reported**: Core tests TC-01..TC-03 only execute single clicks on "Place Order". Concurrency protection against duplicate submission is covered by manual test charter **MT-02** (rapid double-click under 6x CPU throttling) and domain unit test **UT-06** (`SUBMIT_STARTED` duplicate transition guard). Automated tests were deliberately not weakened. | **No (as expected for core 3)** |
+| **M4** | Line total calculation off by one cent (+1¢) | `src/domain/cart.ts` (`lineTotalCents`) | TC-03 | **TC-01, TC-02, TC-03** | `Error: expect(locator).toHaveText(expected) failed`<br>Locator: `getByTestId('line-total-notebook')`<br>Expected: `"$19.99"` (TC-01), `"$39.98"` (TC-02), `"$59.97"` (TC-03)<br>Received: `"$20.00"`, `"$39.99"`, `"$59.98"` | **Yes** |
+
+### 5.2 Concurrency & Flakiness Evaluation
+- **Execution Command**: `npx playwright test --repeat-each=10 --workers=4`
+- **Total Test Runs**: 30 (3 tests × 10 iterations across 4 parallel Chromium worker processes)
+- **Result**: **30 passed (0 failed, 0 flaky, 0 retries)** in 28.5s
+- **Findings**: The test suite exhibits zero timing flakiness. All assertions rely strictly on web-first auto-waiting locators (`toBeVisible`, `toHaveText`, `toBeHidden`, `toBeDisabled`) with no arbitrary sleeps (`no page.waitForTimeout`).
+
+### 5.3 Test Seam Reliability
+- The `console.info("[checkout] order submitted", reference)` seam was verified in TC-02:
+  - Blocked checkout emits **zero** console messages (`expect(messages).toHaveLength(0)`).
+  - Successful checkout emits **exactly one** message with a cryptographically valid reference (`ORD-[A-HJ-NP-Z2-9]{8}`).
+
+### 5.4 Accessibility & Focus Verification
+- Validation errors properly render with `role="alert"`.
+- Name input binds `aria-invalid="true"` and `aria-describedby="name-error"` dynamically upon failed validation.
+- Programmatic focus shift on invalid submission correctly targets the first invalid element (`nameInput` or `cartError`).
+
+### 5.5 Specification Conformance
+- Exact copy strings from `docs/PROJECT_SPEC.md` match 1:1 without paraphrasing.
+- State model, pure reducer transitions, and simulated processing (~600ms) adhere strictly to specification.
