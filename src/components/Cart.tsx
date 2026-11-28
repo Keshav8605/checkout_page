@@ -1,6 +1,5 @@
 import { ProductId } from '../domain/products';
-import { cartLines, isCartEmpty, orderTotalCents } from '../domain/cart';
-import { formatCents } from '../domain/money';
+import { cartLines, isCartEmpty } from '../domain/cart';
 import { COPY_EMPTY_CART_INFO } from '../domain/validation';
 import { CartLine } from './CartLine';
 
@@ -9,19 +8,46 @@ interface CartProps {
   disabled?: boolean;
   onQuantityChange: (productId: ProductId, qty: number) => void;
   onRemove: (productId: ProductId) => void;
+  onClearCart?: () => void;
 }
 
-export function Cart({ items, disabled, onQuantityChange, onRemove }: CartProps) {
+export function Cart({
+  items,
+  disabled,
+  onQuantityChange,
+  onRemove,
+  onClearCart,
+}: CartProps) {
   const empty = isCartEmpty(items);
   const lines = cartLines(items);
-  const totalCents = orderTotalCents(items);
 
   return (
-    <section className="cart-section" aria-labelledby="cart-heading">
-      <h2 id="cart-heading">Your Cart</h2>
+    <section className="cart-card" aria-labelledby="cart-heading">
+      {/* Breadcrumb + Header */}
+      <div className="cart-card-header">
+        <div className="cart-header-main">
+          <nav className="breadcrumb" aria-label="Breadcrumb">
+            <span className="breadcrumb-item">Home</span>
+            <span className="breadcrumb-separator" aria-hidden="true">&bull;&gt;</span>
+            <span className="breadcrumb-item active">Shopping Cart</span>
+          </nav>
+          <h1 id="cart-heading" className="cart-title">Mini Store Checkout</h1>
+          <p className="cart-subtitle">Make sure everything looks right before checkout.</p>
+        </div>
+        <button
+          type="button"
+          className="btn-continue-shopping"
+          onClick={() => {}}
+        >
+          Continue shopping
+        </button>
+      </div>
 
+      {/* Cart Content */}
       {empty ? (
-        <p className="empty-cart-info">{COPY_EMPTY_CART_INFO}</p>
+        <div className="empty-cart-container">
+          <p className="empty-cart-info">{COPY_EMPTY_CART_INFO}</p>
+        </div>
       ) : (
         <div className="cart-lines-list">
           {lines.map((line) => (
@@ -37,11 +63,23 @@ export function Cart({ items, disabled, onQuantityChange, onRemove }: CartProps)
         </div>
       )}
 
-      <div className="order-total-bar">
-        <span className="order-total-label">Order total:</span>
-        <span data-testid="order-total" className="order-total-amount">
-          {formatCents(totalCents)}
-        </span>
+      {/* Bottom Actions */}
+      <div className="cart-footer-actions">
+        <button
+          type="button"
+          className="btn-save-cart"
+          disabled={disabled || empty}
+        >
+          Save cart
+        </button>
+        <button
+          type="button"
+          className="btn-clear-cart"
+          disabled={disabled || empty}
+          onClick={onClearCart}
+        >
+          Clear
+        </button>
       </div>
     </section>
   );

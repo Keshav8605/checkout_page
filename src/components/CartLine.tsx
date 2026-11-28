@@ -1,6 +1,7 @@
 import { ProductId, Product } from '../domain/products';
 import { formatCents } from '../domain/money';
 import { lineTotalCents } from '../domain/cart';
+import { NotebookIcon, MugIcon, TrashIcon, BookmarkIcon } from './Icons';
 
 interface CartLineProps {
   product: Product;
@@ -9,6 +10,11 @@ interface CartLineProps {
   onQuantityChange: (productId: ProductId, qty: number) => void;
   onRemove: (productId: ProductId) => void;
 }
+
+const PRODUCT_SUBTITLES: Record<ProductId, string> = {
+  notebook: 'Hardcover, ruled · 192 pages',
+  mug: 'Ceramic, 350ml · Matte finish',
+};
 
 export function CartLine({
   product,
@@ -39,71 +45,98 @@ export function CartLine({
   };
 
   return (
-    <div data-testid={`cart-line-${product.id}`} className="cart-line">
-      <div className="cart-line-info">
-        <span className="cart-line-name">{product.name}</span>
-        <span className="cart-line-unit-price">
-          {formatCents(product.priceCents)} each
-        </span>
+    <div data-testid={`cart-line-${product.id}`} className="cart-line-item">
+      {/* Product Image / Icon Box */}
+      <div className="cart-item-thumbnail">
+        {product.id === 'notebook' ? <NotebookIcon /> : <MugIcon />}
       </div>
 
-      <div className="cart-line-controls">
-        <div className="stepper">
-          <button
-            type="button"
-            className="stepper-btn"
-            aria-label={`Decrease quantity of ${product.name}`}
-            disabled={disabled || quantity <= 1}
-            onClick={() => onQuantityChange(product.id, Math.max(1, quantity - 1))}
-          >
-            -
-          </button>
-
-          <label
-            htmlFor={`qty-${product.id}`}
-            className="visually-hidden"
-          >
-            Quantity of {product.name}
-          </label>
-          <input
-            id={`qty-${product.id}`}
-            type="number"
-            min={1}
-            max={99}
-            value={quantity}
-            disabled={disabled}
-            aria-label={`Quantity of ${product.name}`}
-            onChange={handleInputChange}
-            className="stepper-input"
-          />
-
-          <button
-            type="button"
-            className="stepper-btn"
-            aria-label={`Increase quantity of ${product.name}`}
-            disabled={disabled || quantity >= 99}
-            onClick={() => onQuantityChange(product.id, Math.min(99, quantity + 1))}
-          >
-            +
-          </button>
+      {/* Main details and controls */}
+      <div className="cart-item-content">
+        <div className="cart-item-top">
+          <div className="cart-item-details">
+            <h4 className="cart-item-title">{product.name}</h4>
+            <p className="cart-item-subtitle">{PRODUCT_SUBTITLES[product.id]}</p>
+          </div>
+          <div className="cart-item-unit-price">
+            {formatCents(product.priceCents)}
+          </div>
         </div>
 
-        <span
-          data-testid={`line-total-${product.id}`}
-          className="cart-line-total"
-        >
-          {formatCents(lineTotal)}
-        </span>
+        <div className="cart-item-bottom">
+          <div className="cart-item-actions-left">
+            {/* Stepper */}
+            <div className="stepper-pill">
+              <button
+                type="button"
+                className="stepper-btn"
+                aria-label={`Decrease quantity of ${product.name}`}
+                disabled={disabled || quantity <= 1}
+                onClick={() => onQuantityChange(product.id, Math.max(1, quantity - 1))}
+              >
+                &minus;
+              </button>
 
-        <button
-          type="button"
-          className="btn btn-secondary remove-btn"
-          aria-label={`Remove ${product.name}`}
-          disabled={disabled}
-          onClick={() => onRemove(product.id)}
-        >
-          Remove
-        </button>
+              <label
+                htmlFor={`qty-${product.id}`}
+                className="visually-hidden"
+              >
+                Quantity of {product.name}
+              </label>
+              <input
+                id={`qty-${product.id}`}
+                type="number"
+                min={1}
+                max={99}
+                value={quantity}
+                disabled={disabled}
+                aria-label={`Quantity of ${product.name}`}
+                onChange={handleInputChange}
+                className="stepper-input"
+              />
+
+              <button
+                type="button"
+                className="stepper-btn"
+                aria-label={`Increase quantity of ${product.name}`}
+                disabled={disabled || quantity >= 99}
+                onClick={() => onQuantityChange(product.id, Math.min(99, quantity + 1))}
+              >
+                +
+              </button>
+            </div>
+
+            {/* Remove button */}
+            <button
+              type="button"
+              className="btn-line-remove"
+              aria-label={`Remove ${product.name}`}
+              disabled={disabled}
+              onClick={() => onRemove(product.id)}
+            >
+              <TrashIcon />
+              <span>Remove</span>
+            </button>
+
+            {/* Bookmark button (dummy, matching screenshot) */}
+            <button
+              type="button"
+              className="btn-line-bookmark"
+              aria-label="Save for later"
+              disabled={disabled}
+            >
+              <BookmarkIcon />
+            </button>
+          </div>
+
+          {/* Line total */}
+          <div
+            data-testid={`line-total-${product.id}`}
+            className="cart-line-total"
+          >
+            {formatCents(lineTotal)}
+          </div>
+        </div>
       </div>
     </div>
   );
