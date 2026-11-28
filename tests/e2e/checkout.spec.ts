@@ -9,6 +9,7 @@ test.describe('Orderly Checkout E2E Test Suite', () => {
    * TC-01 @smoke @regression: Successful checkout produces a confirmation
    */
   test('TC-01 @smoke @regression Successful checkout produces a confirmation', async ({
+    page,
     cartPage,
     checkoutFormPage,
     confirmationPage,
@@ -38,6 +39,7 @@ test.describe('Orderly Checkout E2E Test Suite', () => {
       await expect(confirmationPage.section).toContainText('Asha Verma');
       await expect(confirmationPage.section).toContainText('₹5,998');
       await expect(confirmationPage.section).toHaveCount(1);
+      await page.screenshot({ path: 'evidence/happy-path.png', fullPage: true });
     });
   });
 
