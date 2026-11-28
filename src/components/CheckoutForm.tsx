@@ -64,7 +64,20 @@ export function CheckoutForm({
     }
   }, [errors.cart]);
 
+  // If cart becomes empty, automatically unapply any active coupon
+  useEffect(() => {
+    if (itemCount === 0 && appliedCoupon) {
+      setAppliedCoupon(null);
+      setCouponError(null);
+    }
+  }, [itemCount, appliedCoupon]);
+
   const handleApplyCoupon = (codeToApply?: string) => {
+    if (itemCount === 0 || totalCents === 0) {
+      setAppliedCoupon(null);
+      setCouponError('Add at least one item to apply a coupon');
+      return;
+    }
     const rawCode = (codeToApply !== undefined ? codeToApply : couponInput).trim();
     if (rawCode.toUpperCase() === 'DUO10') {
       setAppliedCoupon('DUO10');
